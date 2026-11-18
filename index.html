@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>졸업 축전 영상 콘티</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 편집실 콘솔: 어두운 남색 바탕. 현재 장면=블랙 미스트(청회색 표시), 회상=화이트 미스트(진주빛 금색 표시) */
+  --bg:#12151b; --panel:#1a1e27; --panel2:#222733; --line:#2e3442; --text:#ebe8e2; --muted:#9ba2ae;
+  --now:#8fb3d9; --past:#f0cf8a; --accent:#ff7a59;
+  --p1:#f0cf8a; --p2:#8fb3d9; --p3:#9ccf9a; --p4:#c9a6e8;
+  --display:'Gowun Batang','Nanum Myeongjo',serif;
+  --body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.6}
+a{color:var(--now)}
+button,select,input{font-family:inherit;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
+header{display:grid;gap:10px;margin-bottom:22px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:700;font-size:26px;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:0}
+.lede{color:var(--muted);max-width:70ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip.now{color:var(--now);border-color:#3a4b62}
+.chip.past{color:var(--past);border-color:#5d5134}
+.chip.warn{color:#ffb38a;border-color:#6a3d2c}
+.chip.tech{color:var(--text);background:var(--panel2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* player */
+.player{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:960px){.player{grid-template-columns:1fr}}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.layer{position:absolute;inset:0}
+.layer svg{width:100%;height:100%;display:block}
+.ovl{position:absolute;inset:0;pointer-events:none;opacity:0}
+.ovl.flash{background:#fffaf0}
+.ovl.black{background:#000}
+.lb{position:absolute;left:0;right:0;height:12.2%;background:#000;display:none;z-index:3}
+.lb.top{top:0}.lb.bot{bottom:0}
+.stage.letterbox .lb{display:block}
+.capline{position:absolute;top:10px;right:10px;max-width:55%;text-align:right;z-index:4;pointer-events:none}
+.capline span{display:inline-block;background:rgba(10,12,16,.72);color:#fff;padding:3px 10px;border-radius:6px;font-size:clamp(10px,1.3vw,13px)}
+.stage{container-type:inline-size}
+.subline{position:absolute;left:0;right:0;bottom:5%;text-align:center;z-index:4;pointer-events:none;padding:0 5%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stage.letterbox .subline{bottom:0;height:12.2%}
+.subline .ln{display:block;font-family:var(--body);font-weight:600;font-size:clamp(9px,2.15cqw,24px);line-height:1.22;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.subline .en{color:#ffffff}
+.subline .ko{color:#ffd84a}
+.stage.letterbox .capline{top:0;height:12.2%;display:flex;align-items:center}
+.stage.nosub .subline{display:none}
+.subtable td:first-child{white-space:nowrap}
+.subtable td.st{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+textarea.srt{width:100%;min-height:160px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;margin-top:10px}
+.stage.nocap .capline{display:none}
+.hud{position:absolute;top:10px;left:10px;z-index:4;display:flex;gap:6px;pointer-events:none}
+.hud span{font-family:var(--mono);font-size:12px;background:rgba(10,12,16,.7);padding:2px 8px;border-radius:4px}
+.hud .mist-b{color:var(--now)} .hud .mist-w{color:var(--past)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:#4a5468}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0e09;font-weight:700;min-width:92px}
+.btn.file{position:relative;overflow:hidden}
+.btn.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.time{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:110px}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+label.tog{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;cursor:pointer}
+.tl{position:relative;height:58px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;user-select:none;touch-action:none}
+.tl .band{position:absolute;top:0;height:22px;border-right:1px solid var(--bg);font-size:10.5px;padding:3px 5px;white-space:nowrap;overflow:hidden;color:#14171d;font-weight:600}
+.tl .tick{position:absolute;top:24px;bottom:4px;width:1px;background:#3b4252}
+.tl .tick b{position:absolute;top:8px;left:3px;font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--muted)}
+.tl .ph{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.info .no{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1}
+.info .tt{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.3}
+.kv{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.tip{background:var(--panel2);border-left:3px solid var(--accent);padding:8px 10px;border-radius:0 6px 6px 0;font-size:13.5px}
+.syncbox{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.syncbox summary{cursor:pointer;padding:10px 0;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:6px 0 14px}
+.secrow{display:grid;grid-template-columns:1fr 70px auto;gap:6px;align-items:center;background:var(--panel2);border-radius:8px;padding:6px 8px;font-size:13px}
+.secrow input{width:70px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.secrow input.bad{border-color:var(--accent)}
+.secrow .btn{padding:4px 8px;font-size:12px}
+.err{color:#ffb38a;font-size:13px;min-height:1em}
+.note{color:var(--muted);font-size:13px;margin:0 0 10px}
+.beatbox{display:grid;gap:8px;margin:2px 0 12px}
+.beatrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.beatrow input{width:84px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font-family:var(--mono);margin-left:4px}
+.beatrow select{margin-left:4px}
+.beatrow input[type=checkbox]{width:auto;margin:0}
+.tl .bl{position:absolute;top:22px;bottom:0;width:1px;background:#ffffff;opacity:.06;pointer-events:none}
+.tl .bl.m4{opacity:.16}
+.hud #hudBeat{color:#ffd9a8;letter-spacing:.06em}
+
+section{margin-top:44px}
+.parthead{display:grid;gap:4px;margin:28px 0 12px;padding-left:12px;border-left:4px solid var(--pc)}
+.parthead .ps{font-family:var(--mono);font-size:12px;color:var(--pc)}
+.parthead p{margin:0;color:var(--muted);max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer;border:0;padding:0;display:block;width:100%}
+.card .thumb svg{width:100%;height:100%;display:block}
+.card .thumb .play{position:absolute;right:8px;bottom:8px;background:rgba(10,12,16,.78);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
+.card .body{padding:12px 14px 14px;display:grid;gap:8px}
+.card .row1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card .sn{font-family:var(--mono);font-weight:600;font-size:18px}
+.card .tc{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card .ct{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.35}
+.card .kv{font-size:13px;grid-template-columns:52px 1fr}
+.card.active{border-color:var(--accent)}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start}
+.tcard .tn{font-family:var(--mono);color:var(--accent);font-size:13px}
+.tcard h3{font-family:var(--display);font-size:19px}
+.tcard p{margin:0;font-size:14px}
+.tcard .lab{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em;margin-top:4px}
+.tcard .obs{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:12.5px}
+td .sn{font-family:var(--mono)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.box h3{font-family:var(--display);font-size:18px;margin-bottom:8px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px;cursor:pointer}
+.check input{margin-top:5px;accent-color:var(--accent)}
+.check small{color:var(--muted)}
+footer{margin-top:44px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+footer ul{margin:0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){.tl .ph{box-shadow:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7c8e3"/><stop offset="1" stop-color="#eef2f2"/></linearGradient>
+  <linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b884"/><stop offset=".6" stop-color="#f9dcb6"/><stop offset="1" stop-color="#fbeedd"/></linearGradient>
+  <radialGradient id="gSun"><stop offset="0" stop-color="#fffdf2"/><stop offset=".3" stop-color="#ffefc2" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6" stop-opacity=".55"/><stop offset="1" stop-color="#fff8e6" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gExit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff1cf"/></linearGradient>
+  <filter id="bl3" filterUnits="userSpaceOnUse" x="-900" y="-700" width="4600" height="2600"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="bl6" filterUnits="userSpaceOnUse" x="-900" y="-700" width="4600" height="2600"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="bl12" filterUnits="userSpaceOnUse" x="-900" y="-700" width="4600" height="2600"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="fBlack" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceGraphic" result="hi"><feFuncR type="linear" slope="2.4" intercept="-1.45"/><feFuncG type="linear" slope="2.4" intercept="-1.45"/><feFuncB type="linear" slope="2.4" intercept="-1.45"/></feComponentTransfer>
+    <feGaussianBlur in="hi" stdDeviation="16" result="glow"/>
+    <feComponentTransfer in="SourceGraphic" result="base"><feFuncR type="linear" slope=".93" intercept=".02"/><feFuncG type="linear" slope=".93" intercept=".02"/><feFuncB type="linear" slope=".95" intercept=".02"/></feComponentTransfer>
+    <feBlend in="base" in2="glow" mode="screen"/>
+  </filter>
+  <filter id="fWhite" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="b"/>
+    <feComponentTransfer in="b" result="b2"><feFuncA type="linear" slope=".6"/></feComponentTransfer>
+    <feBlend in="SourceGraphic" in2="b2" mode="screen" result="s"/>
+    <feComponentTransfer in="s"><feFuncR type="linear" slope=".84" intercept=".15"/><feFuncG type="linear" slope=".84" intercept=".14"/><feFuncB type="linear" slope=".82" intercept=".14"/></feComponentTransfer>
+  </filter>
+  <clipPath id="cpMirror"><rect x="830" y="110" width="340" height="740" rx="8"/></clipPath>
+  <clipPath id="cpWin"><rect x="610" y="220" width="380" height="270" rx="4"/></clipPath>
+  <clipPath id="cpDoorway"><rect x="520" y="140" width="560" height="760"/></clipPath>
+  <clipPath id="cpPhoto"><rect x="0" y="0" width="400" height="400"/></clipPath>
+</defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">IBS 일신방송부 · 졸업 축전 영상</div>
+  <h1>졸업 축전 영상 콘티</h1>
+  <p class="lede">AJR 「Don't Throw Out My Legos」를 배경음악으로 가정한 30컷 콘티와 미리보기예요. 컷 경계는 노래 마디(3박)에 맞춰 잘려요. 컷 그림은 구도와 움직임을 보여주는 약식 그림이고, 미스트 필터는 화면 효과로 흉내 낸 것이에요.</p>
+  <div class="chips">
+    <span class="chip">곡 길이 4:10 · 3/4박자 · 147 BPM</span>
+    <span class="chip">1마디 ≈ 1.22초 (계산값)</span>
+    <span class="chip now"><span class="dot" style="background:var(--now)"></span>현재 장면 = 블랙 미스트</span>
+    <span class="chip past"><span class="dot" style="background:var(--past)"></span>회상 장면 = 화이트 미스트</span>
+    <span class="chip warn" id="tempChip">구간 시간은 가사 영상 기준 추정값(±1∼2초). 음원을 불러와 확인해 주세요</span>
+  </div>
+</header>
+
+<div class="player" id="player">
+  <div>
+    <div class="stage letterbox" id="stage" aria-label="미리보기 화면">
+      <div class="layer" id="layA"></div>
+      <div class="layer" id="layB"></div>
+      <div class="ovl flash" id="ovFlash"></div>
+      <div class="ovl black" id="ovBlack"></div>
+      <div class="lb top"></div><div class="lb bot"></div>
+      <div class="hud"><span id="hudShot">S01</span><span id="hudMist" class="mist-b">블랙 미스트</span><span id="hudBeat">마디 1 ●○○</span></div>
+      <div class="capline"><span id="capText"></span></div>
+      <div class="subline"><span id="subText"></span></div>
+    </div>
+    <div class="ctrl">
+      <button class="btn primary" id="btnPlay" type="button">▶ 재생</button>
+      <button class="btn" id="btnPrev" type="button" aria-label="이전 컷">◀ 이전 컷</button>
+      <button class="btn" id="btnNext" type="button" aria-label="다음 컷">다음 컷 ▶</button>
+      <span class="time" id="timeText">0:00 / 4:10</span>
+      <label class="btn file" for="audioIn">♪ 음원 불러오기<input type="file" id="audioIn" accept="audio/*"></label>
+      <label class="tog" for="selFilter">필터
+        <select id="selFilter">
+          <option value="auto">콘티대로</option>
+          <option value="none">끄기(원본)</option>
+          <option value="black">전부 블랙 미스트</option>
+          <option value="white">전부 화이트 미스트</option>
+        </select>
+      </label>
+      <label class="tog" for="chkSub"><input type="checkbox" id="chkSub" checked> 가사 자막</label>
+      <label class="tog" for="chkCap"><input type="checkbox" id="chkCap" checked> 컷 설명</label>
+      <label class="tog" for="chkLb"><input type="checkbox" id="chkLb" checked> 시네마 레터박스</label>
+    </div>
+    <div class="tl" id="timeline" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0"></div>
+    <p class="note" id="audioNote" style="margin-top:8px">음원 없이도 4:10 기준으로 재생돼요. 음원 파일(mp3 등)을 불러오면 노래와 함께 재생되고, 파일은 이 브라우저 안에서만 쓰여요. 스페이스바 재생/정지, ← → 컷 이동.</p>
+  </div>
+  <aside class="info" id="info" aria-live="polite"></aside>
+</div>
+
+<details class="syncbox" id="syncBox" open>
+  <summary>박자·구간 맞추기 <span class="chip warn" id="syncState">가사 영상 기준 추정값</span></summary>
+  <div class="beatbox">
+    <div class="beatrow">
+      <label for="inBpm">BPM <input id="inBpm" type="number" step="0.01" min="60" max="240"></label>
+      <label for="inOff">첫 박 위치(초) <input id="inOff" type="number" step="0.01" min="0" max="5"></label>
+      <label for="selSnap">컷 맞춤 <select id="selSnap"><option value="bar">마디(3박)마다</option><option value="beat">박마다</option><option value="off">끄기</option></select></label>
+      <label class="tog" for="chkClick"><input type="checkbox" id="chkClick"> 박자 소리</label>
+    </div>
+    <div class="beatrow">
+      <button class="btn" id="btnTap" type="button">지금이 마디 첫 박</button>
+      <button class="btn" id="btnDetect" type="button">음원에서 박자 자동 찾기</button>
+      <button class="btn" id="btnShiftM" type="button">구간 전체 −0.5초</button>
+      <button class="btn" id="btnShiftP" type="button">구간 전체 +0.5초</button>
+      <span class="note" id="beatMsg" style="margin:0"></span>
+    </div>
+  </div>
+  <p class="note">BPM 147과 3/4박자는 위키백과 값이고, 구간 시작 시간은 이 노래의 가사 영상 자막이 바뀌는 시점을 재서 넣은 추정값이에요. 음원 파일마다 앞부분 무음 길이가 달라 1∼2초 어긋날 수 있어요. 음원을 불러오면 박자를 자동으로 찾아요. ‘박자 소리’를 켜고 들으면서 맞는지 확인하고, 어긋나면 노래의 첫 박에서 ‘지금이 마디 첫 박’을 누르세요. 구간은 ‘지금 위치로’나 m:ss 입력으로 고치면 되고, 이 브라우저에 저장돼요.</p>
+  <div class="secgrid" id="secGrid"></div>
+  <div class="ctrl" style="margin:0 0 12px"><button class="btn" id="btnReset" type="button">추정값으로 되돌리기</button><span class="err" id="secErr"></span></div>
+</details>
+
+
+<section id="storyboard">
+  <h2>콘티 30컷</h2>
+  <p class="note">그림을 누르면 그 컷부터 미리보기가 재생돼요. 구도 그림은 약식이에요. 실제 촬영은 학교 공간에 맞게 조정하세요.</p>
+  <div id="boards"></div>
+</section>
+
+<section id="subtitles">
+  <h2>가사 자막</h2>
+  <p class="note">가사 파일 내용을 아래 칸에 한 번 붙여 넣으면, 구간 시간에 맞춰 줄마다 자동으로 배치돼요. 미리보기에서는 영어는 흰색, 한국어는 노란색으로 아래 레터박스 안에 나와요. 더 정확히 맞추려면 오른쪽 탭 싱크로 줄마다 직접 눌러 주세요. 붙여 넣은 가사는 이 브라우저에만 저장되고 페이지에는 들어가지 않아요.</p>
+  <div class="two" style="margin-top:0">
+    <div class="box">
+      <h3>1. 가사 붙여 넣기</h3>
+      <p class="note">영어 한 줄 다음에 한국어 한 줄이 오면 두 줄짜리 자막 하나로 묶어요. 빈 줄은 묶음 구분, ● ● ● 줄은 간주로 읽어요. 지금 가진 가사 파일 형식 그대로면 노래 구성에 맞춰 배치돼요.</p>
+      <label for="lyrIn" class="note" style="display:block;margin:0 0 4px">가사</label>
+      <textarea id="lyrIn" class="srt" style="margin-top:0" placeholder="가사 파일 내용을 여기에 붙여 넣기"></textarea>
+      <div class="ctrl"><button class="btn" id="btnLyrParse" type="button">자막 만들고 자동 배치</button><span class="note" id="lyrInfo" style="margin:0"></span></div>
+    </div>
+    <div class="box">
+      <h3>2. 탭으로 싱크 맞추기</h3>
+      <p class="note">음원을 불러온 뒤 ‘처음부터 싱크 시작’을 누르고, 각 줄을 부르기 시작할 때 ‘다음 줄’(또는 Enter 키)을 눌러요. ‘가장 가까운 박에 맞추기’를 켜 두면 누른 시점이 박자에 붙어요.</p>
+      <div class="tip" id="tapNow">아직 자막 줄이 없어요. 왼쪽에 가사를 붙여 넣어 주세요.</div>
+      <div class="ctrl">
+        <button class="btn" id="btnTapStart" type="button">처음부터 싱크 시작</button>
+        <button class="btn primary" id="btnTapNext" type="button">다음 줄 ⏎</button>
+        <button class="btn" id="btnTapUndo" type="button">한 줄 되돌리기</button>
+        <label class="tog" for="chkTapSnap"><input type="checkbox" id="chkTapSnap" checked> 가장 가까운 박에 맞추기</label>
+      </div>
+    </div>
+  </div>
+  <div class="ctrl" style="margin-top:14px">
+    <button class="btn" id="btnAuto" type="button">구간 기준 자동 배치</button>
+    <button class="btn" id="btnSrt" type="button">SRT 자막 복사</button><span class="note" id="srtMsg" style="margin:0"></span>
+  </div>
+  <div class="tablewrap" style="margin-top:10px"><table class="subtable" id="subTable"><thead><tr><th>구간</th><th>시간</th><th>자막</th></tr></thead><tbody></tbody></table></div>
+  <textarea class="srt" id="srtBox" readonly aria-label="SRT 자막 내용"></textarea>
+</section>
+
+<section id="techniques">
+  <h2>쓰고 싶은 기법 9가지, 이렇게 찍어요</h2>
+  <p class="note">참고 영상 3개는 제가 화면을 직접 열어 본 장면을 적었어요. 프레임 몇 장으로 본 것이라 세부 동작은 원본 영상으로 한 번 더 확인해 주세요.</p>
+  <div class="tgrid" id="techGrid"></div>
+</section>
+
+<section id="plan">
+  <h2>촬영 계획</h2>
+  <p class="note">같은 장소의 컷끼리 묶었어요. 순서는 영상 순서가 아니라 촬영하기 편한 순서예요.</p>
+  <div class="tablewrap"><table id="planTable"><thead><tr><th>장소</th><th>컷</th><th>시간대·빛</th><th>필요한 사람</th><th>챙길 것</th></tr></thead><tbody></tbody></table></div>
+  <div class="two">
+    <div class="box"><h3>출연</h3><div id="castList"></div></div>
+    <div class="box"><h3>소품·장비</h3><div id="propList"></div></div>
+  </div>
+</section>
+
+<footer>
+  <div>미스트 필터: ZV-E10 II 렌즈 키트의 16-50mm 렌즈는 필터 지름 40.5mm예요(소니 사양표). 필터를 사지 않으면 편집 프로그램의 글로우·블룸 효과로 비슷하게 낼 수 있어요.</div>
+  <div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의도 함께 챙겨 주세요.</div>
+  <div>참고 자료</div>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Don%27t_Throw_Out_My_Legos">Don't Throw Out My Legos (Wikipedia)</a> · 곡 길이·박자·템포</li>
+    <li><a href="https://www.sony.co.in/electronics/camera-lenses/selp1650">Sony E PZ 16-50mm F3.5-5.6 OSS 사양</a> · 필터 지름</li>
+    <li>참고 영상: <a href="https://www.youtube.com/shorts/25LPLPo1j7g">무빙 전환(무인도의 디바 1화)</a> · <a href="https://www.youtube.com/shorts/VMIQRv9ReKU">부감 틸트(DJI 코리아)</a> · <a href="https://www.youtube.com/shorts/Z6UpCFXNx1o">시간의 흐름(무인도의 디바 11화)</a></li>
+  </ul>
+</footer>
+</div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+/* ===================== 기본 도구 ===================== */
+const W=1600,H=900;
+const P={ink:'#2b2f3a',skin:'#f1c9a5',hair:'#2a2220',shirt:'#5b7fb8',pants:'#3d4555',kid:'#f08a5d',fa:'#e98fa8',fb:'#7fb08a',fc:'#e6b84a',cap:'#f5c542',capD:'#e0a92b',wall:'#efe6d6',wall2:'#e4d8c4',floor:'#c9a57e',board:'#2f5a4a',ground:'#d9bf98',wood:'#b9895b',box:'#c8995e',boxD:'#8a6438'};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const f=n=>Math.round(n*10)/10;
+function R(x,y,w,h,fill,rx=0,ex=''){return `<rect x="${f(x)}" y="${f(y)}" width="${f(Math.max(0,w))}" height="${f(Math.max(0,h))}" rx="${f(rx)}" fill="${fill}" ${ex}/>`}
+function Ci(x,y,r,fill,ex=''){return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.max(0,r))}" fill="${fill}" ${ex}/>`}
+function El(x,y,rx,ry,fill,ex=''){return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}" ${ex}/>`}
+function L(x1,y1,x2,y2,st,sw,ex=''){return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${st}" stroke-width="${f(sw)}" stroke-linecap="round" ${ex}/>`}
+function T(x,y,txt,size,fill,ex='',fam="IBM Plex Sans KR, sans-serif",wt=700){return `<text x="${f(x)}" y="${f(y)}" font-size="${size}" fill="${fill}" font-family="${fam}" font-weight="${wt}" text-anchor="middle" ${ex}>${txt}</text>`}
+function cam(inner,o={}){const x=o.x||0,y=o.y||0,z=o.z||1,r=o.r||0;return `<g transform="translate(${W/2} ${H/2}) rotate(${f(r)}) scale(${z.toFixed(4)}) translate(${f(-W/2-x)} ${f(-H/2-y)})">${inner}</g>`}
+function G(inner,ex=''){return `<g ${ex}>${inner}</g>`}
+function tr(x,y,inner,s=1,r=0){return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r)}) scale(${s})">${inner}</g>`}
+
+/* ===================== 인물 ===================== */
+function capSvg(hx,hy,hr,view){
+  const top=hy-hr*0.12;
+  let o=`<path d="M${f(hx-hr*1.05)} ${f(top)} A${f(hr*1.05)} ${f(hr*1.0)} 0 0 1 ${f(hx+hr*1.05)} ${f(top)} Z" fill="${P.cap}"/>`;
+  o+=Ci(hx,top-hr*0.97,hr*0.1,P.capD);
+  if(view==='front') o+=El(hx,top+2,hr*1.14,hr*0.2,P.capD);
+  else if(view==='right'||view==='left'){const d=view==='right'?1:-1;o+=`<path d="M${f(hx)} ${f(top-2)} L${f(hx+d*hr*1.8)} ${f(top+hr*0.1)} L${f(hx+d*hr*1.8)} ${f(top+hr*0.24)} L${f(hx)} ${f(top+hr*0.2)}Z" fill="${P.capD}"/>`}
+  else o+=R(hx-hr*0.3,top-hr*0.28,hr*0.6,hr*0.12,P.capD,2);
+  if(view!=='back'){const bx=view==='front'?hx:hx+(view==='right'?hr*0.35:-hr*0.35);o+=Ci(bx,top-hr*0.5,hr*0.17,'#ff7a59')}
+  return o;
+}
+function person(o){
+  const x=o.x,y=o.y,s=o.s||1,kid=!!o.kid;
+  const shirt=o.shirt||P.shirt,pants=o.pants||P.pants,hair=o.hair||P.hair,skin=o.skin||P.skin;
+  const view=o.view||'front',arms=o.arms||'down',mouth=o.mouth||'smile';
+  const hs=kid?1.2:1,hr=26*s*hs;
+  const hip=y-(kid?46:62)*s,sh=y-(kid?100:128)*s,hx=x+(o.tilt||0)*s,hy=sh-hr+4*s;
+  const w=o.walk,ph=w==null?0:Math.sin(w)*17*s,sw=w==null?0:Math.sin(w)*16*s;
+  let out='';
+  if(o.bag&&view!=='back') out+=R(x-31*s,sh+8*s,62*s,(hip-sh)*0.75,o.bag,10*s);
+  out+=L(x-9*s,hip,x-9*s+ph,y-4*s,pants,13*s)+L(x+9*s,hip,x+9*s-ph,y-4*s,pants,13*s);
+  out+=El(x-9*s+ph,y-2*s,11*s,6*s,'#2e2a28')+El(x+9*s-ph,y-2*s,11*s,6*s,'#2e2a28');
+  out+=R(x-24*s,sh,48*s,hip-sh+10*s,shirt,15*s);
+  if(o.bag&&view==='back') out+=R(x-27*s,sh+10*s,54*s,(hip-sh)*0.82,o.bag,10*s);
+  const A={down:[[x-30*s-sw,hip+4*s],[x+30*s+sw,hip+4*s]],chest:[[x-8*s,sh+42*s],[x+8*s,sh+42*s]],up:[[x-46*s,sh-58*s],[x+46*s,sh-58*s]],reachL:[[x-88*s,sh+16*s],[x+30*s,hip+4*s]],reachR:[[x-30*s,hip+4*s],[x+88*s,sh+16*s]],wave:[[x-30*s,hip+4*s],[x+52*s,sh-56*s]],face:[[x-22*s,hy+16*s],[x+22*s,hy+16*s]],box:[[x-36*s,sh+52*s],[x+36*s,sh+52*s]],sign:[[x-40*s,sh+20*s],[x+40*s,sh+20*s]]}[arms]||[[x-30*s,hip],[x+30*s,hip]];
+  out+=L(x-19*s,sh+12*s,A[0][0],A[0][1],shirt,12*s)+L(x+19*s,sh+12*s,A[1][0],A[1][1],shirt,12*s);
+  out+=Ci(A[0][0],A[0][1],7*s,skin)+Ci(A[1][0],A[1][1],7*s,skin);
+  if(view==='back'){
+    if(o.pig) out+=Ci(hx-hr-4*s,hy+6*s,10*s,hair)+Ci(hx+hr+4*s,hy+6*s,10*s,hair);
+    out+=Ci(hx,hy,hr+2*s,hair);
+  }else{
+    out+=Ci(hx,hy-2*s,hr+3*s,hair);
+    if(o.pig) out+=Ci(hx-hr-6*s,hy+6*s,10*s,hair)+Ci(hx+hr+6*s,hy+6*s,10*s,hair);
+    out+=Ci(hx,hy+5*s,hr-1*s,skin);
+    const d=view==='left'?-1:view==='right'?1:0,fx=hx+d*10*s;
+    out+=`<path d="M${f(hx-hr-2*s)} ${f(hy)} Q${f(hx+d*6*s)} ${f(hy-hr*1.45)} ${f(hx+hr+2*s)} ${f(hy)} Q${f(hx+d*hr*0.5)} ${f(hy-hr*0.45)} ${f(hx-hr-2*s)} ${f(hy)}Z" fill="${hair}"/>`;
+    const ey=hy+8*s*hs,ex=9*s*hs,er=3.2*s*hs;
+    if(o.eyes==='down'){out+=`<path d="M${f(fx-ex-4*s)} ${f(ey)} q${f(4*s)} ${f(3*s)} ${f(8*s)} 0 M${f(fx+ex-4*s)} ${f(ey)} q${f(4*s)} ${f(3*s)} ${f(8*s)} 0" stroke="${P.ink}" stroke-width="${f(2.2*s)}" fill="none" stroke-linecap="round"/>`}
+    else if(d===0){out+=Ci(fx-ex,ey,er,P.ink)+Ci(fx+ex,ey,er,P.ink)}
+    else{out+=Ci(fx+d*ex*0.9,ey,er,P.ink)+Ci(fx-d*ex*0.5,ey,er*0.85,P.ink)}
+    const my=hy+20*s*hs;
+    if(mouth==='smile') out+=`<path d="M${f(fx-7*s)} ${f(my)} Q${f(fx)} ${f(my+7*s)} ${f(fx+7*s)} ${f(my)}" stroke="${P.ink}" stroke-width="${f(2.4*s)}" fill="none" stroke-linecap="round"/>`;
+    else if(mouth==='big') out+=`<path d="M${f(fx-10*s)} ${f(my-2*s)} Q${f(fx)} ${f(my+14*s)} ${f(fx+10*s)} ${f(my-2*s)}Z" fill="#b84d55"/>`;
+    else if(mouth==='o') out+=Ci(fx,my+2*s,3.5*s,'#b84d55');
+    else if(mouth==='sad') out+=`<path d="M${f(fx-6*s)} ${f(my+4*s)} Q${f(fx)} ${f(my-1*s)} ${f(fx+6*s)} ${f(my+4*s)}" stroke="${P.ink}" stroke-width="${f(2.2*s)}" fill="none" stroke-linecap="round"/>`;
+    else out+=L(fx-6*s,my+2*s,fx+6*s,my+2*s,P.ink,2.2*s);
+    if(o.blush) out+=Ci(fx-17*s*hs,ey+9*s,5*s,'#f08f8f','opacity=".45"')+Ci(fx+17*s*hs,ey+9*s,5*s,'#f08f8f','opacity=".45"');
+    if(o.tear!=null) out+=`<path d="M${f(fx+ex)} ${f(ey+5*s+o.tear*16*s)} q${f(-3*s)} ${f(5*s)} 0 ${f(7*s)} q${f(3*s)} ${f(-2*s)} 0 ${f(-7*s)}Z" fill="#bfe3ff" opacity=".9"/>`;
+  }
+  if(o.cap) out+=capSvg(hx,hy,hr,view);
+  return out;
+}
+function ghost(o,op){return `<g opacity="${f(op*100)/100}">${person(Object.assign({},o,{shirt:'#fff',pants:'#fff',hair:'#fff',skin:'#fff'}))}</g>`}
+function hand(x,y,s,r,sleeve='#3f4a5e',skin=P.skin){
+  return tr(x,y,`${R(-46,70,92,140,sleeve,10)}${R(-40,-10,80,120,skin,34)}${[-28,-10,8,26].map((fx,i)=>R(fx-8,-58+(i===0||i===3?14:0),16,70,skin,8)).join('')}<rect x="30" y="0" width="16" height="56" rx="8" fill="${skin}" transform="rotate(-35 38 28)"/>`,s,r);
+}
+function minifig(x,y,s){
+  return tr(x,y,`${R(-7,-78,14,10,'#f3c623',3)}${Ci(0,-60,14,'#f3c623')}${Ci(-5,-62,1.8,P.ink)}${Ci(5,-62,1.8,P.ink)}<path d="M-5 -55 Q0 -51 5 -55" stroke="${P.ink}" stroke-width="1.6" fill="none"/>${R(-6,-47,12,5,'#f3c623')}<path d="M-16 -42 L16 -42 L19 -14 L-19 -14Z" fill="#d94f43"/>${R(-25,-40,9,22,'#d94f43',4)}${R(16,-40,9,22,'#d94f43',4)}${Ci(-21,-16,4,'#f3c623')}${Ci(21,-16,4,'#f3c623')}${R(-18,-14,36,6,'#2f4c8a')}${R(-18,-8,16,24,'#2f4c8a')}${R(2,-8,16,24,'#2f4c8a')}`,s);
+}
+function brick(x,y,s,c='#d94f43'){return tr(x,y,`${R(-60,-20,120,50,c,4)}${[-36,-12,12,36].map(cx=>R(cx-9,-32,18,14,c,3)).join('')}${R(-60,22,120,8,'rgba(0,0,0,.18)',2)}`,s)}
+
+/* ===================== 배경·사물 ===================== */
+function tree(x,y,s,col='#6b4f3a'){
+  let o=`<path d="M${f(x-15*s)} ${f(y)} L${f(x-8*s)} ${f(y-270*s)} L${f(x+8*s)} ${f(y-270*s)} L${f(x+15*s)} ${f(y)}Z" fill="${col}"/>`;
+  [[-1,.5,95,70],[1,.62,85,66],[-1,.78,64,52],[1,.88,52,46],[0,1,0,42]].forEach(([d,h,dx,dy])=>{const yy=y-270*s*h;o+=L(x,yy,x+d*dx*s,yy-dy*s,col,6*s);o+=L(x+d*dx*s*.6,yy-dy*s*.6,x+d*dx*s*.6+d*22*s,yy-dy*s*.6-36*s,col,3.5*s)});
+  return o;
+}
+function lamp(x,y,s){return R(x-5*s,y-300*s,10*s,300*s,'#4a5160')+R(x-24*s,y-320*s,48*s,22*s,'#4a5160',6*s)+Ci(x,y-298*s,10*s,'#fff3c4')}
+function school(x,y,w,h){
+  let o=R(x+w/2-55,y-h-100,110,110,'#efe4cf')+Ci(x+w/2,y-h-48,32,'#fffdf8')+L(x+w/2,y-h-48,x+w/2,y-h-70,P.ink,4)+L(x+w/2,y-h-48,x+w/2+14,y-h-44,P.ink,4);
+  o+=R(x,y-h,w,h,'#efe4cf')+R(x-12,y-h-14,w+24,22,'#b9634e',4);
+  const cols=Math.floor((w-40)/86),rows=3;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)o+=R(x+30+c*86,y-h+34+r*((h-70)/rows),54,40,'#a9c4dc',3);
+  o+=R(x+w/2-44,y-84,88,84,'#7c5a44',4);
+  return o;
+}
+function sky(id='gSky'){return R(0,0,W,H,`url(#${id})`)}
+function sun(x,y,r){return Ci(x,y,r,'url(#gSun)')+Ci(x,y,r*0.16,'#fffef6')}
+function classroomBg(){
+  let s=R(0,0,W,H,P.wall);
+  for(let i=0;i<2;i++){const x=110+i*330;s+=R(x,140,260,330,'#d9ebf5',6)+R(x,140,260,330,'none',6,'stroke="#b9a58a" stroke-width="12"')+L(x+130,140,x+130,470,'#b9a58a',8)+L(x,305,x+260,305,'#b9a58a',8)}
+  s+=R(800,160,680,320,'#8b6b4a',10)+R(814,174,652,292,P.board,6);
+  s+=R(0,640,W,260,P.floor)+L(0,640,W,640,'#a88660',4);
+  s+=`<polygon points="110,470 630,470 820,900 160,900" fill="url(#gBeam)"/>`;
+  return s;
+}
+function desks(y,s=1,n=5,x0=120,gap=300){let o='';for(let i=0;i<n;i++){const x=x0+i*gap;o+=R(x,y-70*s,170*s,18*s,'#c9925c',4)+R(x+10*s,y-52*s,10*s,52*s,'#7d8796')+R(x+150*s,y-52*s,10*s,52*s,'#7d8796')}return o}
+function shelves(){
+  const cols=['#c85a54','#4f7cae','#e0b04e','#6aa37c','#8a6bb0','#e58f5f','#3f6a73'];
+  let o=R(0,0,W,H,'#dccbaa');
+  for(let row=0;row<5;row++){const y=40+row*175;let x=0,i=row*7;while(x<W){const w=18+((i*37)%24),h=95+((i*53)%42);o+=R(x,y+150-h,w,h,cols[i%7],2);x+=w+3;i++}o+=R(0,y+150,W,20,'#8a6744')}
+  return o;
+}
+function corridor(o={}){
+  const vx=800,vy=400;
+  let s=R(0,0,W,H,'#e7dfd0');
+  s+=`<polygon points="0,0 ${W},0 ${vx+160},${vy-120} ${vx-160},${vy-120}" fill="#f4efe6"/>`;
+  s+=`<polygon points="0,${H} ${W},${H} ${vx+160},${vy+70} ${vx-160},${vy+70}" fill="#bfa98a"/>`;
+  s+=`<polygon points="0,0 ${vx-160},${vy-120} ${vx-160},${vy+70} 0,${H}" fill="#e9e0cf"/>`;
+  s+=`<polygon points="${W},0 ${vx+160},${vy-120} ${vx+160},${vy+70} ${W},${H}" fill="#e2d8c5"/>`;
+  s+=R(vx-160,vy-120,320,190,'#efe7d6')+R(vx-62,vy-92,124,162,'url(#gExit)',3);
+  if(o.glow) s+=Ci(vx,vy,260*o.glow,'url(#gGlow)');
+  const xs=[0,240,400,505,575,622];
+  for(let i=0;i<xs.length-1;i++){const a=xs[i]+12,b=xs[i+1]-10,ta=a/640,tb=b/640;s+=`<polygon points="${a},${lerp(160,vy-70,ta)} ${b},${lerp(160,vy-70,tb)} ${b},${lerp(470,vy+20,tb)} ${a},${lerp(470,vy+20,ta)}" fill="#cfe2ee"/>`}
+  for(let i=0;i<xs.length-1;i++){const a=W-xs[i]-12,b=W-xs[i+1]+10,ta=(W-a)/640,tb=(W-b)/640;s+=`<polygon points="${a},${lerp(250,vy-60,ta)} ${b},${lerp(250,vy-60,tb)} ${b},${lerp(H,vy+70,tb)} ${a},${lerp(H,vy+70,ta)}" fill="${i%2?'#b99573':'#a8845f'}"/>`}
+  for(let i=0;i<4;i++){const t=i/4,y=lerp(30,vy-110,t*0.9),hw=lerp(260,60,t);s+=R(vx-hw/2,y,hw,lerp(16,5,t),'#fffbe9',3)}
+  return s;
+}
+function gym(){
+  let s=R(0,0,W,H,'#e9e3d6')+R(0,0,W,90,'#d7cdbb');
+  for(let i=0;i<8;i++)s+=R(80+i*190,110,120,170,'#cfe2ee',4);
+  s+=R(0,560,W,340,'#d4a56c');
+  for(let i=0;i<14;i++)s+=L(i*120,560,i*120-200,900,'#c4955e',3);
+  s+=`<ellipse cx="800" cy="740" rx="230" ry="60" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`+L(800,560,800,900,'#fff',5,'opacity=".6"');
+  s+=R(1300,250,10,330,'#7d8796')+R(1220,250,180,120,'#fff',4,'stroke="#c33" stroke-width="5"')+El(1310,385,46,10,'none','stroke="#ff7a3c" stroke-width="7"');
+  for(let i=0;i<5;i++)s+=L(1272+i*19,388,1282+i*14,450,'#fff',2.5);
+  return s;
+}
+function playground(off=0,o={}){
+  let s=sky(o.dusk?'gDusk':'gSky');
+  if(o.sun) s+=sun(o.sun[0],o.sun[1],o.sun[2]);
+  s+=school(220-off*0.15,620,1300,300);
+  for(let i=-1;i<8;i++){const x=((i*430-off*0.5)%3010+3010)%3010-300;s+=tree(x,640,0.9,'#7a5d47')}
+  s+=R(0,620,W,280,P.ground);
+  for(let i=-1;i<12;i++){const x=((i*170-off)%2040+2040)%2040-200;s+=R(x,770,90,8,'#efe2c9',3)}
+  return s;
+}
+function box2d(x,y,w,h,label=true){
+  let o=`<polygon points="${x},${y} ${x+w},${y} ${x+w+30},${y-70} ${x+30},${y-70}" fill="#d9ac70"/>`;
+  o+=`<polygon points="${x},${y} ${x-50},${y-60} ${x-20},${y-120} ${x+30},${y-70}" fill="#c99a5e"/>`;
+  o+=`<polygon points="${x+w},${y} ${x+w+60},${y-50} ${x+w+70},${y-110} ${x+w+30},${y-70}" fill="#c99a5e"/>`;
+  o+=R(x,y,w,h,P.box,4)+R(x+w,y-70,30,h+70,'#a87d48')+`<polygon points="${x+w},${y} ${x+w+30},${y-70} ${x+w+30},${y+h-70} ${x+w},${y+h}" fill="#a87d48"/>`;
+  o+=R(x+w*0.43,y,w*0.14,h,'#d8b582');
+  if(label) o+=T(x+w/2,y+h*0.62,'졸업',Math.round(h*0.34),'#2b2622','',"Gowun Batang, serif");
+  return o;
+}
+function polaroid(x,y,w,rot,inner){const h=w*1.18;return `<g transform="rotate(${rot} ${f(x+w/2)} ${f(y+h/2)})">${R(x+6,y+8,w,h,'rgba(0,0,0,.18)',3)}${R(x,y,w,h,'#fbfaf6',3)}<svg x="${f(x+w*0.07)}" y="${f(y+w*0.07)}" width="${f(w*0.86)}" height="${f(w*0.86)}" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">${inner}</svg></g>`}
+function photoKids(){
+  let s=R(0,0,400,400,'#cfe3f0')+R(0,250,400,150,'#d9bf98')+R(40,90,320,150,'#efe4cf');
+  for(let i=0;i<4;i++)s+=R(60+i*80,110,44,34,'#a9c4dc');
+  s+=person({x:110,y:370,s:1.15,kid:true,shirt:P.fa,pig:true,mouth:'big'});
+  s+=person({x:200,y:372,s:1.2,kid:true,shirt:P.kid,cap:true,mouth:'big'});
+  s+=person({x:290,y:370,s:1.15,kid:true,shirt:P.fb,mouth:'smile',arms:'wave'});
+  return s;
+}
+function drawing(){return `${R(0,0,300,230,'#fffdf6',2)}${Ci(250,48,26,'#f6a43a')}<polygon points="60,130 120,80 180,130" fill="#e86a5a"/>${R(70,130,100,70,'#f4c45a')}${R(105,160,26,40,'#8a5a3a')}${L(210,200,210,150,'#4a6fd1',5)}${Ci(210,138,13,'#4a6fd1','fill-opacity="0"')}<circle cx="210" cy="138" r="13" fill="none" stroke="#4a6fd1" stroke-width="4"/><path d="M196 128 A14 14 0 0 1 224 128Z" fill="${P.cap}"/>${L(196,170,224,170,'#4a6fd1',4)}${L(0,214,300,214,'#7cbf5a',8)}`}
+function tablet(){return `${R(0,0,320,220,'#1f232b',18)}${R(16,16,288,188,'#5c8fd6',8)}${Ci(160,110,34,'#ffffff','opacity=".85"')}<polygon points="150,92 150,128 178,110" fill="#5c8fd6"/>${T(270,206,'디벗',13,'#9aa6b8')}`}
+function gameBox(){let s=R(0,0,300,200,'#3b6fb6',10)+R(16,16,268,168,'#2f5b99',6);for(let r=0;r<3;r++)for(let c=0;c<5;c++)s+=R(30+c*50,30+r*48,38,38,(r+c)%2?'#f5c542':'#f0eee8',4);s+=R(30,170,120,8,'#f5c542',3);return s}
+
+/* ===================== 컷별 그림 ===================== */
+function deskScene(){
+  let s=G(R(0,0,2700,440,P.wall2)+R(300,40,520,330,'#f6fbff',6)+R(1300,40,520,330,'#f6fbff',6),'filter="url(#bl12)"');
+  s+=R(0,420,2700,480,'#c79b6b')+R(0,420,2700,10,'#a87d4f');
+  s+=tr(160,500,gameBox(),1,-4)+tr(230,470,`${R(0,0,40,40,'#fff',6)}${Ci(12,12,4,P.ink)}${Ci(28,28,4,P.ink)}`,1,12);
+  s+=tr(560,520,tablet(),1,3);
+  s+=tr(960,480,drawing(),1,-6);
+  s+=polaroid(1320,470,220,7,photoKids())+polaroid(1520,500,200,-5,photoKids());
+  s+=brick(1880,640,1.1);
+  s+=tr(2200,640,capSvg(0,0,120,'front'),1,-8);
+  return s;
+}
+const D={};
+D.s01=t=>cam(deskScene(),{x:lerp(-120,880,ez(t)),z:1.08});
+D.s02=t=>{
+  let s=G(R(0,0,W,H,P.wall2)+R(300,60,500,300,'#f6fbff')+R(0,420,W,480,'#c79b6b')+tr(130,520,gameBox(),1.2,-4)+tr(1180,560,tablet(),1.2,3),'filter="url(#bl12)"');
+  s+=tr(800,560,capSvg(0,0,260,'front'),1,Math.sin(t*7)*2-4);
+  s+=hand(520,720,1.9,58+Math.sin(t*6)*4,'#3f4a5e')+hand(1090,690,1.8,-40+Math.sin(t*5+1)*6,'#3f4a5e');
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+D.s03=t=>{
+  const swap=t>0.6;
+  let s=R(0,0,W,H,'#e6dcc9')+R(0,700,W,200,'#c9a57e')+R(700,0,30,700,'#d8ccb6');
+  s+=R(812,92,376,776,'#7d5a3e',12);
+  let m=R(830,110,340,740,'#cdd8dc')+R(830,600,340,250,'#b9a487')+R(860,150,120,170,'#e8f3f8',4);
+  m+=swap?person({x:1000,y:860,s:2.35,kid:true,shirt:P.kid,cap:true,mouth:'big',blush:true})+Ci(1000,560,260,'url(#gGlow)','opacity=".55"'):person({x:1000,y:900,s:2.7,view:'front',cap:true,mouth:'flat',arms:'down'});
+  s+=`<g clip-path="url(#cpMirror)">${m}</g>`+R(830,110,340,740,'#ffffff',8,'opacity=".12"');
+  const fx=lerp(1350,-420,ez(t));
+  s+=G(El(fx,1060,330,250,'#2c3a52')+Ci(fx,640,250,'#1f1a18')+Ci(fx-80,560,90,'#3a302a','opacity=".5"'),'filter="url(#bl6)"');
+  return cam(s,{x:lerp(-60,90,t),z:1.04});
+};
+D.s04=t=>{
+  const off=t<0.7?t:0.7+(Math.min(t,0.85)-0.7)-Math.pow(Math.min(t,0.85)-0.7,2)/(2*0.15);
+  const px=off*2000;
+  let s=playground(px);
+  s+=lamp(((900-px*0.8)%2600+2600)%2600-300,640,1);
+  const kid=t<0.5,stopped=t>0.84;
+  const run=kid?off*70:off*45;
+  s+=kid?person({x:760,y:780,s:1.65,kid:true,shirt:P.kid,cap:true,view:'right',walk:run,mouth:'big'}):person({x:760,y:790,s:2.05,shirt:P.shirt,view:stopped?'front':'right',walk:stopped?null:run,mouth:stopped?'flat':'flat'});
+  const tx=760+(0.5-off)*3200;
+  s+=G(R(tx-120,-50,240,1000,'#4e3a2c')+R(tx-90,-50,40,1000,'#5f4736')+L(tx,180,tx+280,40,'#4e3a2c',40)+L(tx,320,tx-300,180,'#4e3a2c',34),'filter="url(#bl6)"');
+  return s;
+};
+D.s05=t=>{
+  let s=G(playground(600)+tree(1250,900,2.2,'#5f4736'),'filter="url(#bl12)"');
+  const look=t>0.35;
+  s+=person({x:820,y:1080,s:4.6,shirt:P.shirt,view:look?'left':'front',tilt:look?-6*seg(t,.35,.6):0,mouth:look?'smile':'flat',eyes:look?null:'down'});
+  return cam(s,{z:lerp(1,1.07,ez(t)),y:-20});
+};
+D.s06=t=>{
+  let s=G(shelves(),'filter="url(#bl6)"')+R(0,0,W,H,'#fff3d6',0,'opacity=".18"');
+  const p=ez(seg(t,0.5,0.72));
+  const kidY=940;
+  s+=person({x:800,y:kidY,s:3.8,kid:true,shirt:P.fa,pig:true,mouth:p>0.5?'big':'smile',blush:p>0.5,arms:p>0.6?'box':'face'});
+  const by=lerp(330,660,p);
+  s+=tr(800,by,`${R(-170,0,340,250,'#2f8f8a',8)}${R(-170,0,22,250,'#25716d',4)}${R(-110,40,220,24,'#f3e8c8',4)}${R(-90,80,180,14,'#f3e8c8',4)}${Ci(0,170,40,'#f5c542')}${Ci(-14,160,5,P.ink)}${Ci(14,160,5,P.ink)}`,1,lerp(-3,8,p));
+  return cam(s,{z:lerp(1,1.06,ez(t))});
+};
+D.s07=t=>{
+  let s=corridor();
+  s+=`<path d="M200 120 Q500 220 800 140 Q1100 220 1400 120" fill="none" stroke="#c9a46a" stroke-width="3"/>`;
+  ['#ff7a59','#f5c542','#8fb3d9','#9ccf9a','#c9a6e8','#ff7a59','#f5c542','#8fb3d9'].forEach((c,i)=>{const x=260+i*150,y=150+Math.sin(i*0.9)*30+(i%2)*18;s+=`<polygon points="${x-24},${y} ${x+24},${y} ${x},${y+46}" fill="${c}"/>`});
+  s+=T(800,262,'졸업을 축하합니다',44,'#7a4b2e','',"Gowun Batang, serif");
+  [[640,P.fa,0],[820,P.fb,1.6],[1000,P.fc,3.1]].forEach(([x,c,ph])=>{const j=Math.abs(Math.sin(t*14+ph))*40;s+=person({x,y:720-j,s:1.75,shirt:c,arms:'up',mouth:'big',pig:c===P.fa})});
+  s+=G(person({x:240,y:1500,s:5.2,shirt:P.shirt,view:'back'}),'filter="url(#bl6)"');
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+D.s08=t=>{
+  const cx=800,cy=430;
+  let s=sky()+school(260,700,1080,330)+R(0,700,W,200,P.ground)+tree(150,720,1.1)+tree(1460,720,1.0);
+  let h=`<circle cx="${cx}" cy="${cy}" r="215" fill="none" stroke="${P.skin}" stroke-width="78"/>`;
+  [-62,-30,0,30,62].forEach(a=>{const r=a*Math.PI/180;h+=L(cx+Math.sin(r)*250,cy-Math.cos(r)*250,cx+Math.sin(r)*178,cy-Math.cos(r)*178,'#d9a985',4)});
+  h+=L(cx-170,cy+190,cx-460,cy+760,P.skin,150)+L(cx+170,cy+190,cx+460,cy+760,P.skin,150);
+  h+=L(cx-380,cy+620,cx-560,cy+980,P.shirt,190)+L(cx+380,cy+620,cx+560,cy+980,P.shirt,190);
+  s+=G(h,'filter="url(#bl6)"');
+  const z=lerp(1,4.6,Math.pow(seg(t,0.2,1),2.2));
+  return cam(s,{x:0,y:cy-H/2,z});
+};
+D.s09=t=>{
+  const off=t*1600;
+  let s=playground(off,{dusk:true,sun:[800,250,420]});
+  const bob=Math.sin(t*40)*10;
+  s+=person({x:820,y:830+bob*0.4,s:2.7,shirt:P.fb,view:'front',walk:t*34,mouth:'big',arms:'reachL',tilt:-4});
+  const hx=820-88*2.7,hy=830+bob*0.4-128*2.7+16*2.7;
+  s+=L(hx,hy,250,980,P.skin,70)+L(250,1000,120,1100,'#3f4a5e',110)+Ci(hx,hy,34,P.skin);
+  for(let i=0;i<5;i++)s+=Ci(800+i*90,250+i*70,18+i*6,'#fff2c8',`opacity="${0.35-i*0.05}"`);
+  return cam(s,{y:bob,z:1.02,r:Math.sin(t*20)*0.6});
+};
+D.s10=t=>{
+  let s=playground(300+t*200,{dusk:true,sun:[820,330,520]});
+  const sc=lerp(2.6,3.4,ez(t));
+  s+=Ci(820,430,170*sc/2.6,'url(#gSun)','opacity=".9"');
+  s+=person({x:820,y:960,s:sc,shirt:P.fa,pig:true,walk:t*16,mouth:'big',blush:true});
+  return cam(s,{y:Math.sin(t*16)*5});
+};
+D.s11=t=>{
+  let s=R(0,0,W,H,'#e9e1d2')+R(0,760,W,140,'#bfa98a');
+  s+=R(780,140,520,640,'#8b6b4f',6)+R(800,160,480,620,'#c9b296',4)+R(860,230,170,220,'#d9ebf5',4)+R(1200,450,26,90,'#6a5440',6);
+  s+=R(880,60,300,64,'#2f5a4a',8)+T(1030,106,'방송실',36,'#fff');
+  const on=0.55+0.45*Math.sin(t*9);
+  s+=R(1190,64,92,56,'#2b1515',6)+R(1196,70,80,44,'#ff3b30',4,`opacity="${f(on*100)/100}"`)+T(1236,100,'ON AIR',17,'#fff');
+  s+=Ci(1236,92,90,'#ff3b30',`opacity="${f(on*25)/100}"`);
+  s+=person({x:520,y:1000,s:3.6,shirt:P.shirt,view:'right',arms:'reachR',mouth:'smile',eyes:'down'});
+  return cam(s,{z:lerp(1,1.1,ez(t)),x:lerp(0,40,t)});
+};
+D.s12=t=>{
+  let s=gym();
+  const op=Math.sin(seg(t,0.15,0.9)*Math.PI)*0.45;
+  s+=ghost({x:420,y:760,s:1.5,arms:'up',mouth:'big'},op)+ghost({x:600,y:800,s:1.6,walk:t*20,view:'right'},op)+ghost({x:1040,y:780,s:1.5,arms:'wave',pig:true},op)+ghost({x:1210,y:820,s:1.6,arms:'up'},op);
+  s+=person({x:800,y:790,s:1.45,shirt:P.shirt,mouth:'flat'});
+  return s;
+};
+D.s13=t=>{
+  let s=playground(900);
+  s+=R(0,620,W,280,P.ground);
+  s+=`<polygon points="800,820 1100,860 1110,868 806,830" fill="#000" opacity=".18"/>`;
+  s+=person({x:800,y:830,s:0.55,shirt:P.shirt,walk:t*12,view:'right'});
+  s+=person({x:300,y:760,s:0.4,shirt:P.fa})+person({x:1350,y:790,s:0.42,shirt:P.fb,arms:'wave'});
+  let fr=R(0,0,W,60,'#5f4b3a')+R(0,840,W,60,'#5f4b3a')+R(0,0,70,H,'#5f4b3a')+R(1530,0,70,H,'#5f4b3a')+R(780,0,40,H,'#6b5543');
+  return cam(s,{z:lerp(1.18,1.0,ez(t)),y:-30})+G(fr,'filter="url(#bl3)"');
+};
+D.s14=t=>{
+  let s=G(classroomBg(),'filter="url(#bl6)"');
+  s+=R(0,700,W,200,P.floor);
+  s+=box2d(560,470,460,330);
+  const p=ez(seg(t,0.15,0.6));
+  s+=tr(790,lerp(120,430,p),gameBox(),0.9,lerp(-12,0,p));
+  s+=hand(lerp(650,700,p),lerp(260,560,p),1.4,30,'#3f4a5e')+hand(lerp(940,890,p),lerp(260,560,p),1.4,-30,'#3f4a5e');
+  s+=tr(1230,760,`${Ci(0,0,48,'#cfc6b5')}${Ci(0,0,22,'#efe6d6')}`);
+  return s;
+};
+function topBox(t,reach){
+  let s=R(0,0,W,H,'#c9a37a');
+  for(let i=0;i<20;i++)s+=L(0,i*90,W,i*90,'#b58f66',3);
+  s+=`<polygon points="520,190 1080,190 1180,110 420,110" fill="#d9ac70"/>`+`<polygon points="520,650 1080,650 1180,740 420,740" fill="#d9ac70"/>`;
+  s+=R(520,190,560,460,P.box,4)+R(550,220,500,400,P.boxD,4);
+  s+=T(800,170,'졸업',46,'#2b2622','',"Gowun Batang, serif");
+  s+=tr(600,250,gameBox(),0.62,8)+tr(840,240,drawing(),0.62,-10)+tr(930,430,capSvg(0,0,70,'front'),1,20);
+  s+=polaroid(640,420,150,-12,photoKids());
+  if(reach!=null){const hx=lerp(720,700,reach),hy=lerp(860,500,reach);s+=hand(hx,hy,1.1,180,'#3f4a5e')+hand(lerp(940,900,reach*0.6),lerp(880,700,reach*0.6),1.1,190,'#3f4a5e')}
+  s+=El(800,960,260,120,P.shirt)+Ci(800,880,96,P.hair);
+  return s;
+}
+D.s15=t=>{
+  const pA=seg(t,0,0.5),pB=ez(seg(t,0.42,0.78));
+  let A=classroomBg()+desks(760,1,5,60,330)+box2d(700,640,220,160);
+  A+=person({x:800,y:lerp(900,860,pA),s:lerp(2.8,2.4,pA),shirt:P.shirt,view:'back',walk:pA*20});
+  const aSvg=`<g transform="translate(0 ${f(lerp(0,-900,pB))})">${cam(A,{y:lerp(0,120,pA),z:lerp(1.05,1.0,pA)})}</g>`;
+  const bSvg=`<g transform="translate(0 ${f(lerp(900,0,pB))})">${cam(topBox(t,null),{r:lerp(-8,0,seg(t,0.7,1)),z:lerp(1.15,1.05,seg(t,0.7,1))})}</g>`;
+  return aSvg+bSvg+R(0,0,W,H,'#000',0,`opacity="${f(Math.sin(pB*Math.PI)*12)/100}"`);
+};
+D.s16=t=>cam(topBox(t,ez(seg(t,0.1,0.6))),{r:lerp(0,4,t),z:lerp(1.05,1.14,t)});
+D.s17=t=>{
+  if(t<0.55){const p=ez(seg(t,0,0.55));let s=R(0,0,W,H,'#c79b6b')+polaroid(560,140,480,-4,photoKids())+hand(470,760,1.6,40,'#3f4a5e')+hand(1130,760,1.6,-40,'#3f4a5e');return cam(s,{z:lerp(1,2.4,p),y:lerp(0,-40,p)})}
+  const k=Math.floor(seg(t,0.55,1)*3.0001);
+  const fl=(seg(t,0.55,1)*3)%1;
+  const src=[[D.s04,0.3],[D.s06,0.78],[D.s09,0.5]][Math.min(k,2)];
+  return src[0](src[1]+fl*0.1)+R(0,0,W,H,'#fff',0,`opacity="${f(Math.max(0,1-fl*5)*70)/100}"`);
+};
+D.s18=t=>{
+  let s=R(0,0,W,H,'#d8ccb6')+R(1080,0,520,700,'#fff8e6')+Ci(1300,300,380,'url(#gSun)','opacity=".8"');
+  s+=G(desks(980,1.4,3,0,520),'filter="url(#bl12)"');
+  s+=person({x:780,y:1325,s:6.3,shirt:P.shirt,eyes:'down',mouth:'sad',tear:seg(t,0.3,1),arms:'chest'});
+  s+=tr(780,760,`${R(-150,-110,300,330,'#fbfaf6',4)}${R(-128,-88,256,250,'#cfe3f0')}`,1,6);
+  return cam(s,{x:Math.sin(t*13)*6,y:Math.cos(t*11)*5,z:lerp(1,1.04,t)});
+};
+D.s19=t=>{
+  const p=ez(seg(t,0.05,0.5)),q=ez(seg(t,0.45,0.8));
+  let s=R(0,0,W,H,'#2e3a52');
+  for(let i=0;i<9;i++)s+=L(0,i*110,W,i*110+40,'#34425c',10);
+  s+=`<path d="M320 300 Q800 360 1280 300 L1280 900 L320 900Z" fill="#26324a"/>`+`<path d="M320 300 Q800 360 1280 300" fill="none" stroke="#1b2334" stroke-width="14"/>`;
+  s+=G(hand(lerp(780,760,p),lerp(560,300,p),2.2,lerp(180,170,p)+q*(-10),'#26324a'),'');
+  if(q>0) s+=G(minifig(lerp(800,790,q),lerp(300,250,q),2.6),q<0.9?'filter="url(#bl3)"':'');
+  return cam(s,{z:lerp(1.05,1.18,q)});
+};
+D.s20=t=>{
+  let s=G(shelves(),'filter="url(#bl6)"')+R(0,0,W,H,'#fff3d6',0,'opacity=".2"');
+  const p=ez(seg(t,0.1,0.55));
+  s+=person({x:lerp(560,600,p),y:960,s:2.7,kid:true,shirt:P.fa,pig:true,view:'right',arms:'reachR',mouth:'big',blush:true});
+  s+=person({x:1040,y:960,s:2.6,kid:true,shirt:P.kid,cap:true,view:'left',arms:p>0.6?'reachL':'down',mouth:p>0.6?'big':'o'});
+  s+=minifig(lerp(560+88*2.7*1.0,820,p),lerp(960-128*2.7+16*2.7-6,600,p),1.6);
+  for(let i=0;i<4;i++)s+=`<polygon points="${1200+i*80},0 ${1260+i*80},0 ${700+i*120},900 ${620+i*120},900" fill="#fff8e6" opacity=".12"/>`;
+  return cam(s,{z:lerp(1,1.08,ez(t))});
+};
+D.s21=t=>{
+  let s=G(classroomBg()+desks(760,1,5,60,330),'filter="url(#bl6)"');
+  const p=ez(seg(t,0.3,0.75));
+  const px=lerp(800,860,ez(seg(t,0.7,1)));
+  s+=person({x:px,y:1080,s:3.4,shirt:P.shirt,arms:p<0.9?'box':'down',mouth:t>0.15?'smile':'flat',blush:t>0.2});
+  s+=box2d(px-150,lerp(840,960,p),300,200);
+  return s;
+};
+D.s22=t=>{
+  let s=corridor({glow:0.8});
+  const st=t*2.2;
+  const l=Math.max(0,Math.sin(st*Math.PI)),r=Math.max(0,Math.sin((st+1)*Math.PI));
+  const sc=lerp(1.6,1.15,t);
+  const by=lerp(980,860,t);
+  s+=tr(800,by,`${R(-130,-560-l*30,90,560,P.pants,20)}${R(40,-560-r*30,90,560,P.pants,20)}${El(-85,-l*50,110,58,'#f4f1ea')}${El(-85,-l*50+20,112,26,'#c94a3c')}${El(85,-r*50,110,58,'#f4f1ea')}${El(85,-r*50+20,112,26,'#c94a3c')}`,sc);
+  return s;
+};
+D.s23=t=>{
+  let s=corridor({glow:lerp(0.6,1.4,t)});
+  const sc=lerp(1.9,2.6,ez(t));
+  s+=person({x:800,y:lerp(720,880,ez(t)),s:sc,shirt:P.shirt,walk:t*26,mouth:'smile'});
+  const j=ez(seg(t,0.35,0.8));
+  s+=person({x:lerp(-120,540,j),y:lerp(760,880,ez(t)),s:sc*0.97,shirt:P.fb,walk:t*26+1,mouth:'big',view:j<1?'right':'front'});
+  s+=person({x:lerp(1720,1070,ez(seg(t,0.5,0.95))),y:lerp(760,880,ez(t)),s:sc*0.96,shirt:P.fa,pig:true,walk:t*26+2,mouth:'big',view:'left'});
+  return cam(s,{y:Math.sin(t*26)*4});
+};
+D.s24=t=>{
+  const k=Math.min(3,Math.floor(t*4)),bg=['#e8d9c4','#dfe6ea','#ecdccf','#e2e6d6'][k];
+  const msg=['졸업 축하해요!','선배님 고마웠어요','중학교 가서도 화이팅!','보고 싶을 거예요'][k];
+  const cols=[[P.kid,P.fb],[P.fc,P.fa],[P.fb,P.kid],[P.fa,P.fc]][k];
+  let s=R(0,0,W,H,bg)+R(0,640,W,260,P.floor)+R(250,150,1100,300,P.board,8);
+  s+=person({x:560,y:900,s:2.6,kid:true,shirt:cols[0],mouth:'big',arms:'sign',pig:k%2===1})+person({x:1040,y:900,s:2.6,kid:true,shirt:cols[1],mouth:'big',arms:'sign',pig:k%2===0});
+  s+=tr(800,560,`${R(-380,-80,760,170,'#fffdf6',10,'stroke="#e0d6c4" stroke-width="4"')}${T(0,30,msg,62,'#c2452f','',"Gowun Batang, serif")}`,1,Math.sin(k*1.7)*3);
+  return cam(s,{z:1+((t*4)%1)*0.05});
+};
+D.s25=t=>{
+  const tilt=ez(seg(t,0.55,1));
+  let s=R(0,-1400,W,1500,'#f3b884')+playground(800+t*300,{dusk:true,sun:[800,380,560]});
+  for(let i=0;i<7;i++){const x=300+i*170+Math.sin(i)*30,y=820+(i%2)*30-t*60;s+=person({x,y,s:1.7-t*0.4,shirt:[P.shirt,P.fa,P.fb,P.fc,P.kid,P.fb,P.fa][i],view:'back',walk:t*30+i,arms:t>0.35?'up':'down',pig:i%3===1})}
+  return cam(s,{y:lerp(0,-520,tilt)});
+};
+function interior(warm){
+  let s=R(520,140,560,760,'#efe7d8')+R(560,200,480,220,'#8b6b4a',8)+R(574,214,452,192,P.board,6);
+  s+=T(800,300,'졸업 축하해!',46,'#f4f0e6','',"Gowun Batang, serif")+T(800,360,'♥ 6-1 ♥',28,'#f5c542');
+  s+=R(520,560,560,340,'#c9a57e');
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++)s+=R(560+c*180,600+r*130,130,16,'#c9925c',3)+R(570+c*180,616+r*130,8,50,'#7d8796')+R(682+c*180,616+r*130,8,50,'#7d8796');
+  s+=R(520,140,560,760,warm>0.5?'#ffb35c':'#7fb2e6',0,`opacity="${f(Math.abs(warm-0.5)*44)/100}"`);
+  return s;
+}
+function doorFull(t,warm,open,stripes){
+  let s=R(0,0,W,H,'#e9e1d2')+R(0,860,W,40,'#bfa98a');
+  s+=R(640,40,320,72,'#2f5a4a',8)+T(800,92,'6학년 1반',38,'#fff');
+  s+=R(500,120,600,780,'#8b6b4f',6);
+  let inner=interior(warm);
+  for(let i=0;i<4;i++){const x=440+i*190+stripes*260;inner+=`<polygon points="${x},560 ${x+70},560 ${x+30},900 ${x-60},900" fill="#000" opacity=".1"/>`}
+  s+=`<g clip-path="url(#cpDoorway)">${inner}</g>`;
+  const ox=-open*470;
+  s+=`<g transform="translate(${f(ox)} 0)">${R(520,140,560,760,'#c9b296',4,'stroke="#a8916f" stroke-width="10"')}${R(600,210,400,290,'#a8916f',6)}${R(1020,500,24,90,'#6a5440',6)}</g>`;
+  s+=`<g transform="translate(${f(ox)} 0)"><g clip-path="url(#cpWin)"><g transform="translate(${f(-ox)} 0)">${inner}</g></g></g>`;
+  return s;
+}
+D.s26=t=>{
+  const warm=1-ez(seg(t,0.35,0.8));
+  return cam(doorFull(t,warm,0,t*0.8),{z:lerp(1.75,1.0,ez(t)),y:lerp(-80,0,ez(t))});
+};
+D.s27=t=>{
+  const walk=ez(seg(t,0,0.45)),open=ez(seg(t,0.42,0.75));
+  let s=doorFull(1,0,open,0.8);
+  s+=person({x:lerp(1760,1210,walk),y:900,s:2.0,kid:true,shirt:P.fb,bag:'#d94f43',view:walk<1?'left':'front',walk:walk<1?t*40:null,mouth:'smile'});
+  s+=person({x:lerp(1960,1420,walk),y:900,s:1.95,kid:true,shirt:P.fc,bag:'#3b6fb6',pig:true,view:'left',walk:walk<1?t*40+1:null,mouth:open>0.5?'big':'smile',arms:open>0.1&&open<1?'down':'down'});
+  if(open>0.05) s+=person({x:1100,y:900,s:2.0,kid:true,shirt:P.kid,bag:'#2f8f8a',view:'left',arms:'reachL',mouth:'o',cap:true});
+  const txt=seg(t,0.75,0.95);
+  if(txt>0) s+=T(260,470,'그리고, 다음 봄',56,'#ffffff',`opacity="${f(txt*100)/100}" stroke="#2b2f3a" stroke-width="1.5" paint-order="stroke"`,"Gowun Batang, serif");
+  return s;
+};
+D.s28=t=>{
+  let s=R(0,0,W,H,'#11141a');
+  for(let i=0;i<34;i++){const x=(i*397)%W,y=(i*211)%H,r=8+(i*13)%40;s+=Ci(x,y-t*40*(1+i%3),r,'#f0cf8a',`opacity="${f((0.06+(i%5)*0.025)*100)/100}"`)}
+  const a=seg(t,0,0.35),b=seg(t,0.3,0.6),c=seg(t,0.5,0.8);
+  s+=T(800,420,'졸업을 축하합니다',96,'#fffaf0',`opacity="${f(a*100)/100}"`,"Gowun Batang, serif");
+  s+=T(800,510,'선배님들의 다음 장을 응원해요',40,'#f0cf8a',`opacity="${f(b*100)/100}"`,"Gowun Batang, serif",400);
+  s+=T(800,640,'IBS 일신방송부 · 후배 일동',30,'#9ba2ae',`opacity="${f(c*100)/100}"`);
+  return s;
+};
+
+D.teacher=t=>{
+  let s=R(0,0,W,H,P.wall)+R(0,700,W,200,P.floor)+R(960,80,440,720,'#8b6b4f',6)+R(980,100,400,700,'#f3eadb')+R(980,100,400,700,'url(#gExit)',0,'opacity=".55"');
+  const up=t>0.45;
+  s+=person({x:1180,y:800,s:3.0,shirt:'#9a7bb0',pants:'#4a4a5a',hair:'#3b2c26',mouth:'smile',arms:'chest',eyes:up?null:'down',blush:up});
+  s+=G(person({x:420,y:1520,s:5.4,shirt:P.shirt,view:'back'}),'filter="url(#bl6)"');
+  return cam(s,{z:lerp(1,1.08,ez(t)),x:lerp(0,60,t)});
+};
+D.handoff=t=>{
+  let s=playground(500,{dusk:true,sun:[800,300,420]});
+  const p=ez(seg(t,0.12,0.55)),q=ez(seg(t,0.6,0.85));
+  s+=person({x:600,y:860,s:2.9,shirt:P.shirt,view:'right',arms:p<0.95?'reachR':'down',mouth:'smile'});
+  s+=person({x:1060,y:860,s:2.2,kid:true,shirt:P.kid,bag:'#2f8f8a',view:'left',arms:p>0.5&&q<1?'reachL':'down',mouth:q>0?'big':'o',cap:q>=1,blush:q>0});
+  if(q<1){const hx0=600+88*2.9,hy0=860-128*2.9+16*2.9,kx=1060-88*2.2,ky=860-100*2.2+16*2.2;let cx=lerp(hx0,kx+10,p),cy=lerp(hy0,ky,p);const headY=860-100*2.2-26*2.2*1.2;cx=lerp(cx,1060,q);cy=lerp(cy,headY,q);s+=tr(cx,cy-24,capSvg(0,0,46,'left'),1,lerp(-12,0,p))}
+  return cam(s,{z:lerp(1.04,1.12,ez(t))});
+};
+
+/* ===================== 데이터 ===================== */
+const PARTS={1:{name:'1부 · 키덜트',sub:'아직 어른이 되기엔 싫은 학생',scenes:'씬 1',col:'var(--p1)',hex:'#f0cf8a',desc:'주인공의 교실. 책상 위 보드게임, 디벗, 어릴 적 그림과 사진. 어릴 때 쓰던 모자를 만지작거리며 거울을 봅니다. 거울을 통해 1학년 시절로 넘어가는 회상이 이어져요.'},
+2:{name:'2부 · 아쉬움',sub:'졸업을 기다렸지만, 막상 하려니 아쉽고',scenes:'씬 2 · 씬 3',col:'var(--p2)',hex:'#8fb3d9',desc:'씬 2: 들뜬 친구들을 바라보며 교정을 거닐고, 장난치던 곳과 방송실 앞을 애틋하게 바라봅니다. 씬 3: ‘졸업’ 박스에 물건을 담다 옛날 사진을 품에 안고 울컥하고, 문가에 선 담임선생님과 눈이 마주칩니다.'},
+3:{name:'3부 · 다시 일어나기',sub:'두 발로 다시 일어나 미래를 향해',scenes:'씬 4',col:'var(--p3)',hex:'#9ccf9a',desc:'주머니 속 작은 소품을 발견하고, 그 소품을 준 친구와의 기억에 미소. 박스를 내려놓고 두 발로 당당하게 앞으로 걸어 나갑니다.'},
+4:{name:'에필로그 · 바통 터치',sub:'물려주고, 이어받고',scenes:'엔딩',col:'var(--p4)',hex:'#c9a6e8',desc:'비워진 6학년 교실. 주인공이 노란 모자를 5학년 후배에게 건네고, 그 모자를 쓴 후배가 같은 교실 문을 엽니다. 토이 스토리 3의 마지막, 장난감을 다음 아이에게 물려주는 장면에서 가져온 구조예요.'}};
+const DEFAULT_SECS=[
+ {id:'intro',name:'Intro',part:1,st:0},{id:'v1',name:'Verse 1',part:1,st:30.5},
+ {id:'pre1',name:'Pre-Chorus 1',part:2,st:49.5},{id:'ch1',name:'Chorus 1',part:2,st:55.8},{id:'post1',name:'Post-Chorus 1 · 간주',part:2,st:80.5},
+ {id:'v2',name:'Verse 2',part:2,st:102.3},{id:'pre2',name:'Pre-Chorus 2',part:2,st:121.7},{id:'ch2',name:'Chorus 2',part:2,st:127.2},{id:'post2',name:'Post-Chorus 2',part:2,st:152.5},
+ {id:'inst',name:'간주',part:3,st:168},{id:'br',name:'Bridge',part:3,st:173.3},{id:'fch',name:'Final Chorus',part:3,st:187.5},
+ {id:'outro',name:'Outro',part:4,st:229}];
+const TECH={1:'나무·가로등 와이프',2:'손가락 원 프레임',3:'손잡고 달리기',4:'책 뒤 얼굴 → 미소',5:'무빙 전환(현실→회상)',6:'틸트·크레인 부감',7:'미스트 필터',8:'6학년 → 5학년 교실',9:'시간의 흐름 무빙',10:'물려주기(토이 스토리 3)'};
+const SH=[
+ {id:'S01',sec:'intro',w:1,scene:'씬 1',title:'책상 위 어린 시절',cap:'책상 위를 천천히 미끄러지듯 훑음',place:'6학년 교실 · 창가 책상',size:'인서트 · 위에서 45°',move:'슬라이드(트럭) 좌→우, 아주 천천히',act:'소품만. 보드게임 → 디벗 → 어릴 적 그림 → 사진 → 작은 블록 → 노란 모자 순서로 배치',tip:'창문 역광을 등지게 두면 소품 가장자리가 빛나요. 인트로가 길어서(약 30초) 3컷을 여유 있게 써요.',tech:[7],mist:'black',tr:'black',d:D.s01},
+ {id:'S02',sec:'intro',w:.8,scene:'씬 1',title:'모자를 만지작',cap:'어릴 적 모자를 만지작거리는 손',place:'6학년 교실 · 창가 책상',size:'클로즈업',move:'고정 → 아주 느린 푸시인',act:'모자 챙을 엄지로 쓸어 보다 살짝 접었다 폄. 망설이는 손',tip:'렌즈를 50mm 쪽으로 두고 모자에 초점을 맞추면 뒤 소품이 흐려져요.',tech:[7],mist:'black',tr:'cut',d:D.s02},
+ {id:'S03',sec:'intro',w:1.2,scene:'씬 1',title:'거울 앞, 그리고 어린 나',cap:'카메라가 뒤통수를 스치면 거울 속엔 1학년의 나',place:'교실 전신거울(사물함 옆)',size:'오버숄더 → 거울 미디엄',move:'수평 이동, 뒤통수를 스치며 화면을 가림',act:'모자를 써 보고 거울을 봄. 담담한 표정 → 컷 뒤 거울 속 1학년 대역이 같은 모자를 쓰고 방긋',tip:'거울에 카메라가 비치지 않게 비스듬히. 머리카락이 화면을 꽉 채운 순간을 1절 첫 박에 맞춰 컷.',tech:[5,7],mist:'black',tr:'cut',d:D.s03},
+ {id:'S04',sec:'v1',w:1.3,scene:'씬 1',title:'나무를 지나면 6학년',cap:'1학년이 나무 뒤를 지나 6학년으로 나와 멈춤',place:'운동장 가장자리 나무·가로등 줄',size:'풀샷 · 트래킹',move:'인물과 나란히 좌→우 트럭, 마지막에 감속',act:'1학년 대역은 신나게 달림. 6학년은 같은 동선으로 걷다 나무를 지나 2∼3걸음 뒤 멈춰 섬',tip:'두 테이크를 같은 출발점·같은 카메라 높이로. 나무가 화면을 가리는 순간을 마디 첫 박에 맞추면 바뀌는 게 음악과 함께 떨어져요.',tech:[1,7],mist:t=>t<.5?'white':'black',tr:'flash',d:D.s04},
+ {id:'S05',sec:'v1',w:.6,scene:'씬 1',title:'멈춰 서서 돌아보기',cap:'방금 지나온 길을 돌아봄',place:'운동장',size:'미디엄(허리 위)',move:'고정 → 느린 푸시인',act:'숨을 고르고 고개만 천천히 뒤로. 아쉬움 반, 미소 반',tip:'인물과 배경 사이를 멀리 두면 뒤 나무가 부드럽게 흐려져요.',tech:[7],mist:'black',tr:'cut',d:D.s05},
+ {id:'S06',sec:'v1',w:1.1,scene:'씬 1',title:'책 뒤에 숨은 얼굴',cap:'[회상] 책을 내리며 방긋 웃는 어릴 적 친구',place:'학교 도서관 창가',size:'미디엄 클로즈업',move:'고정, 책 내릴 때 살짝 푸시인',act:'어릴 적 친구 A(대역)가 그림책으로 얼굴을 가렸다가 박자에 맞춰 내리며 활짝 웃음. 3부 소품을 건넨 바로 그 친구',tip:'책을 내리는 순간을 마디 첫 박에 맞춰 편집. 프레임 수를 높여 찍으면 살짝 슬로모션을 걸 수 있어요.',tech:[4,7],mist:'white',tr:'flash',d:D.s06},
+ {id:'S07',sec:'pre1',w:1,scene:'씬 2',title:'들뜬 친구들, 한 발 뒤의 나',cap:'졸업에 들뜬 친구들을 바라보는 주인공',place:'복도(졸업 장식 앞)',size:'오버숄더 · 미디엄 롱',move:'느린 푸시인',act:'친구들은 졸업 장식 앞에서 방방 뛰며 사진 찍기. 주인공은 전경 뒷모습, 웃지만 한 발 물러서 있음',tip:'프리코러스가 6초 남짓이라 이 컷과 S08이 반씩 나눠 가져요. 친구들 점프를 박자에 맞추면 좋아요.',tech:[7],mist:'black',tr:'fade',d:D.s07},
+ {id:'S08',sec:'pre1',w:1,scene:'씬 2',title:'손가락 원 너머의 학교',cap:'손가락 원 안에 학교를 담음',place:'운동장 끝(본관이 다 보이는 곳)',size:'시점샷(POV) · 롱',move:'원 중심으로 확대 → 원이 화면을 채움',act:'양손 엄지·검지로 원을 만들어 눈앞에. 원 안에 본관이 들어오게',tip:'원이 화면을 꽉 채우는 순간이 코러스 첫 박이 되게 편집하면 원 속으로 노래가 터져요.',tech:[2,7],mist:'black',tr:'cut',d:D.s08},
+ {id:'S09',sec:'ch1',w:1,scene:'씬 2',title:'손잡고 달리기 · 앞',cap:'손을 끌며 뒤돌아보는 친구',place:'운동장 · 해 질 녘 역광',size:'시점샷 · 미디엄',move:'짐벌·슈팅그립으로 함께 달림',act:'친구 B가 주인공(카메라) 손을 잡고 앞서 달리며 뒤를 돌아보고 웃음. 화면 아래에 잡은 손이 보여야 함',tip:'촬영자가 주인공 자리. 한 손은 카메라, 한 손은 친구 손. 평평한 곳에서 천천히, 보조자 동행.',tech:[3,7],mist:'black',tr:'iris',d:D.s09},
+ {id:'S10',sec:'ch1',w:.9,scene:'씬 2',title:'손잡고 달리기 · 뒤',cap:'뒤에서 환하게 따라오는 친구',place:'운동장 · 역광',size:'미디엄 → 바스트',move:'뒤로 걸으며 트래킹, 슬로모션',act:'친구 A가 해를 등지고 환하게 웃으며 따라옴. 머리카락에 빛 테두리',tip:'해를 친구 머리 뒤에 숨겼다 보였다 하면 플레어가 생겨요.',tech:[3,7],mist:'black',tr:'cut',d:D.s10},
+ {id:'S11',sec:'ch1',w:1,scene:'씬 2',title:'방송실 앞에서',cap:'자주 오던 방송실 문에 손을 얹음',place:'방송실 앞 복도',size:'미디엄 · 측면',move:'아주 느린 푸시인',act:'방송실 문에 손바닥을 대고 애틋하게 바라봄',tip:'ON AIR 표시등을 켤 수 있으면 화면 속 포인트 조명이 돼요.',tech:[7],mist:'black',tr:'cut',d:D.s11},
+ {id:'S12',sec:'post1',w:1.1,scene:'씬 2',title:'텅 빈 체육관의 웃음소리',cap:'빈 공간에 겹쳐지는 친구들의 잔상',place:'체육관(또는 시청각실)',size:'롱 · 정면 대칭',move:'고정(삼각대)',act:'주인공 혼자 가운데. 같은 구도에서 친구들이 뛰노는 장면을 따로 찍어 반투명으로 겹치기',tip:'포스트코러스 뒤 간주가 이어져서 이 구간이 20초쯤 돼요. 잔상이 마디마다 하나씩 나타났다 사라지게.',tech:[7],mist:'black',tr:'fade',d:D.s12},
+ {id:'S13',sec:'post1',w:1,scene:'씬 2',title:'넓은 운동장, 작은 나',cap:'2층 창문에서 내려다본 운동장',place:'본관 2층 창문 → 운동장',size:'익스트림 롱 · 하이앵글',move:'느린 줌아웃',act:'운동장 가운데를 혼자 걷는 주인공. 긴 그림자',tip:'창틀을 화면 가장자리에 걸치면 누군가 바라보는 느낌이 나요.',tech:[7],mist:'black',tr:'cut',d:D.s13},
+ {id:'S14',sec:'v2',w:1,scene:'씬 3',title:'졸업 박스',cap:'‘졸업’이라 적힌 박스에 물건을 담음',place:'6학년 교실 한쪽',size:'인서트',move:'고정',act:'보드게임, 그림을 하나씩 박스에 넣음. 물건이 박스에 떨어지는 소리를 박자에 맞춤',tip:'토이 스토리 3에서 침대 위 ‘College’ 박스처럼, 박스 글씨가 한눈에 읽혀야 해요.',tech:[7],mist:'black',tr:'fade',d:D.s14},
+ {id:'S15',sec:'v2',w:1.3,scene:'씬 3',title:'따라가다 들어 올려 부감',cap:'뒤따르던 카메라가 올라가 박스를 내려다봄',place:'6학년 교실',size:'팔로우 → 탑뷰',move:'뒤따라 걷기 → 봉으로 들어 올리며 아래로 틸트',act:'박스 쪽으로 걸어가 앉음. 카메라가 머리 위로 올라가는 동안 고개를 숙여 박스를 들여다봄',tip:'봉 끝에 카메라를 단단히 고정. 무거워 흔들리면 스마트폰+짐벌로 찍는 방법도 있어요. 머리 위로 지나가니 안전이 먼저.',tech:[6,7],mist:'black',tr:'cut',d:D.s15},
+ {id:'S16',sec:'pre2',w:1,scene:'씬 3',title:'박스 안의 시간들',cap:'[탑뷰] 박스 안 물건 위에서 멈춘 손',place:'6학년 교실',size:'탑뷰',move:'아주 느린 회전 + 푸시인',act:'모자, 보드게임, 그림 사이로 손을 넣다가 사진 앞에서 멈춤',tip:'손이 멈추는 순간을 코러스 직전 마지막 박에.',tech:[6,7],mist:'black',tr:'cut',d:D.s16},
+ {id:'S17',sec:'ch2',w:1.3,scene:'씬 3',title:'사진 속으로',cap:'사진에 다가가면 회상 컷이 마디마다',place:'6학년 교실',size:'인서트 → 회상 몽타주',move:'사진으로 푸시인 → 마디마다 컷',act:'1학년 때 친구들과 찍은 사진을 집어 듦. 이어서 S04·S06·S09 장면을 한 마디씩 짧게',tip:'회상 컷은 화이트 미스트(또는 편집 글로우)로 현재와 색을 확실히 구분.',tech:[7],mist:t=>t<.55?'black':'white',tr:'cut',d:D.s17},
+ {id:'S18',sec:'ch2',w:1,scene:'씬 3',title:'사진을 품에 안고',cap:'사진을 끌어안고 울컥',place:'6학년 교실 창가',size:'클로즈업',move:'핸드헬드, 미세한 흔들림',act:'사진을 가슴에 꼭 안고 눈을 내리깖. 눈물이 맺히는 정도로, 과하지 않게',tip:'창을 인물 옆·뒤에 두면 윤곽 빛이 번져요. 감정 컷이라 롱테이크로 여러 번.',tech:[7],mist:'black',tr:'cut',d:D.s18},
+ {id:'S19',sec:'post2',w:1,scene:'씬 3',title:'문가의 선생님',cap:'(제안) 문가에 선 담임선생님과 눈이 마주침',place:'6학년 교실 앞문',size:'오버숄더 · 미디엄',move:'느린 푸시인',act:'빈 교실을 둘러보던 담임선생님이 문가에 서 있다가, 주인공과 눈이 마주치자 조용히 웃어 줌',tip:'토이 스토리 3에서 빈 방을 바라보는 엄마 장면에서 착안한 제안 컷이에요. 선생님 출연이 어려우면 빼도 돼요.',tech:[7],mist:'black',tr:'fade',d:D.teacher},
+ {id:'S20',sec:'inst',w:1,scene:'씬 4',title:'주머니 속 작은 소품',cap:'주머니에서 나온 작은 블록 피규어',place:'6학년 교실',size:'인서트 · 초점 이동',move:'고정, 초점을 주머니 → 소품으로',act:'주머니에 손을 넣었다가 뭔가를 발견하고 꺼냄. 손바닥 위의 작은 소품',tip:'짧은 간주(5초쯤)에 딱 맞는 컷. 소품은 제안이에요. 실제로 친구가 준 물건이면 더 좋아요.',tech:[7],mist:'black',tr:'fade',d:D.s19},
+ {id:'S21',sec:'br',w:1.2,scene:'씬 4',title:'그날의 선물',cap:'[회상] 도서관에서 그 친구가 건넨 선물',place:'학교 도서관',size:'투샷 · 측면',move:'고정 → 느린 푸시인',act:'S06의 어릴 적 친구 A가 어린 주인공(노란 모자)에게 소품을 건네고 둘이 웃음',tip:'S06과 같은 날 같은 자리에서 이어 찍으면 효율적이에요.',tech:[4,7],mist:'white',tr:'flash',d:D.s20},
+ {id:'S22',sec:'br',w:1,scene:'씬 4',title:'미소, 그리고 박스를 내려놓다',cap:'미소 지으며 박스를 내려놓음',place:'6학년 교실',size:'미디엄',move:'고정',act:'소품을 쥐고 미소. 들고 있던 박스를 바닥에 천천히 내려놓고 한 걸음 물러남',tip:'박스가 바닥에 닿는 순간을 파이널 코러스 첫 박 바로 앞에.',tech:[7],mist:'black',tr:'flash',d:D.s21},
+ {id:'S23',sec:'fch',w:.6,scene:'씬 4',title:'두 발',cap:'바닥 높이에서 두 발이 걸음을 뗌',place:'복도',size:'로우앵글 · 인서트',move:'바닥에 카메라 고정',act:'운동화 두 발이 박자에 맞춰 한 걸음, 두 걸음',tip:'걸음을 박에 맞춰 찍을 수 있게 촬영 현장에서 노래를 틀어 주세요.',tech:[7],mist:'black',tr:'cut',d:D.s22},
+ {id:'S24',sec:'fch',w:1.2,scene:'씬 4',title:'당당하게 앞으로',cap:'빛나는 현관을 향해 걷고, 친구들이 합류',place:'복도 → 현관',size:'미디엄 롱 · 정면',move:'뒤로 걸으며 리딩 트래킹(짐벌·슈팅그립)',act:'고개를 든 주인공이 걸어오고, 양옆에서 친구 A·B가 합류',tip:'현관 밖 빛을 배경에 두면 끝으로 갈수록 화사해져요.',tech:[7],mist:'black',tr:'cut',d:D.s23},
+ {id:'S25',sec:'fch',w:1.4,scene:'씬 4',title:'후배들의 응원',cap:'(제안) 후배들의 축하 팻말 몽타주',place:'각 반 교실',size:'미디엄 · 정면',move:'고정, 마디마다 컷',act:'후배들이 손팻말을 들고 한마디씩. 반마다 한두 마디',tip:'축전 성격을 살리려는 제안 컷이에요. 팻말 문구는 예시이고 크고 짧게.',tech:[7],mist:'black',tr:'cut',d:D.s24},
+ {id:'S26',sec:'fch',w:1,scene:'씬 4',title:'다 같이, 해를 향해',cap:'6학년이 함께 운동장으로 뛰어나감',place:'운동장 · 역광',size:'와이드 · 뒷모습',move:'팔로우 → 하늘로 틸트 업',act:'6학년 모두 해 쪽으로 뛰어가며 손을 번쩍',tip:'마지막에 하늘로 틸트 업하면 에필로그로 넘어가기 좋아요.',tech:[7],mist:'black',tr:'cut',d:D.s25},
+ {id:'S27',sec:'outro',w:1.1,scene:'엔딩',title:'비워진 6학년 교실',cap:'문 창 너머 빈 교실, 빛이 바뀌며 카메라가 빠짐',place:'6학년 교실 앞문',size:'바스트 → 문 전체',move:'아주 느린 달리 아웃(뒤로)',act:'사람 없음. 칠판에 졸업 축하 글씨. 오후의 따뜻한 빛 → 아침의 푸른 빛',tip:'같은 삼각대 자리에서 졸업식 날 오후와 다른 날 아침 두 번 촬영. 화이트밸런스를 일부러 다르게.',tech:[8,9,7],mist:'white',tr:'fade',d:D.s26},
+ {id:'S28',sec:'outro',w:1,scene:'엔딩',title:'노란 모자를 건네다',cap:'주인공이 5학년 후배에게 노란 모자를 건넴',place:'운동장 또는 현관 앞 · 역광',size:'투샷 · 측면',move:'고정 → 느린 푸시인',act:'주인공이 몸을 낮춰 노란 모자를 후배에게 건네고, 후배가 그 모자를 씀',tip:'토이 스토리 3 마지막, 장난감을 다음 아이에게 물려주는 장면에서 가져왔어요. 모자를 쓰는 순간을 마디 첫 박에.',tech:[10,7],mist:'white',tr:'flash',d:D.handoff},
+ {id:'S29',sec:'outro',w:1,scene:'엔딩',title:'그리고, 다음 봄',cap:'모자를 쓴 5학년이 같은 교실 문을 엶',place:'6학년 교실 앞문',size:'고정 풀샷',move:'고정(S27 마지막 프레임과 같은 구도)',act:'책가방 멘 5학년 2∼3명이 들어오고, 노란 모자를 쓴 후배가 문을 열어 교실 안을 들여다봄',tip:'바닥 테이프로 삼각대 위치·높이를 표시해 S27과 프레임을 맞춰요.',tech:[8,9,7],mist:'white',tr:'cut',d:D.s27},
+ {id:'S30',sec:'outro',w:.6,scene:'엔딩',title:'엔딩 타이틀',cap:'졸업을 축하합니다',place:'—',size:'타이틀',move:'—',act:'문구는 제안이에요. 방송부·후배 이름 크레딧',tip:'노래 마지막 음이 끝나기 1∼2초 전에 타이틀이 완전히 떠 있게.',tech:[7],mist:'white',tr:'fade',d:D.s28}
+];
+const TECHDOC=[
+ {n:1,shots:'S04',how:'카메라와 인물이 같은 방향·같은 속도로 나란히 이동해요. 전경의 나무나 가로등을 렌즈 가까이 두면 지나갈 때 화면을 크게 가려요. 1학년 대역과 6학년 주인공을 같은 출발점, 같은 동선, 같은 카메라 높이로 따로 찍어요. 바닥에 테이프로 출발점과 멈출 곳을 표시해 두세요.',edit:'나무가 화면을 가장 많이 덮은 프레임에서 두 클립을 이어요. 경계가 보이면 나무 모양 마스크로 앞 클립을 조금 더 끌고 가요. 6학년은 나무를 지나 2∼3걸음 뒤 멈추게.'},
+ {n:2,shots:'S08 → S09',how:'카메라 바로 앞 20∼30cm에 손으로 원을 만들어요. 초점은 수동(MF)으로 학교에 맞춰 두면 손이 자연스럽게 흐려져요.',edit:'원 중심으로 확대 키프레임을 넣다가, 다음 컷(S09)이 원 모양 마스크로 열리게 이으면 원 속으로 들어가는 전환이 돼요. 원이 열리는 순간이 코러스 첫 박.'},
+ {n:3,shots:'S09 · S10',how:'S09는 촬영자가 주인공 자리에서 한 손으로 친구 손을 잡고, 앞 친구가 뒤돌아보며 웃는 모습을 찍어요. S10은 따로, 뒤에서 따라오는 밝은 친구를 마주 보며 뒷걸음으로 찍어요. 해 질 녘 역광이 가장 예뻐요.',edit:'두 컷을 마디마다 번갈아 붙이면 손잡고 달리는 한 장면처럼 보여요. 안전: 평평한 운동장, 보조자가 촬영자 어깨를 잡고 동행.'},
+ {n:4,shots:'S06 · S21',how:'그림책으로 얼굴을 가렸다가 내리며 방긋. 도서관 창가 자연광 + 화이트 미스트. S21(선물 장면)과 같은 친구·같은 장소로 이어 찍으면 이야기가 하나로 묶여요.',edit:'책을 내리는 순간을 마디 첫 박에 맞춰 컷. 살짝 슬로모션을 쓰려면 프레임 수를 높여 찍어 두세요.'},
+ {n:5,shots:'S03',how:'거울 앞 주인공의 뒤통수를 카메라가 스치듯 지나가고, 화면이 머리카락으로 가려진 순간에 컷. 다음 테이크(거울 속 1학년 대역)도 가려진 상태에서 같은 방향으로 움직이며 시작해요.',edit:'가려진 프레임끼리 이으면 한 번의 카메라 움직임처럼 보여요. 거울에 카메라가 비치지 않게 거울을 비스듬히 두세요.',obs:'참고 영상에서 본 장면: 교복 차림 인물을 비추던 카메라가 인물 뒤를 지나며 화면이 어두워지고, 조명 달린 거울 앞의 화려한 모습으로 이어져요(현실 → 상상).'},
+ {n:6,shots:'S15 · S16',how:'인물 뒤를 따라 걷다가, 카메라를 단 봉(셀카봉·모노포드)을 머리 위로 들어 올리며 렌즈를 아래로 기울여 박스를 내려다봐요.',edit:'올라가는 구간이 흔들리면 편집에서 안정화를 걸고, 탑뷰는 3∼5° 회전과 느린 확대를 더해요. 봉 끝 고정을 꼭 확인하고, 무거우면 스마트폰+짐벌로 대체해도 돼요(의견).',obs:'참고 영상에서 본 장면: 본편 위·비하인드 아래 화면으로, 긴 봉에 단 카메라가 걸어가는 인물을 뒤따르다 위로 올라가 바닥을 내려다보는 부감으로 바뀌어요.'},
+ {n:7,shots:'전 컷',how:'규칙 하나만 지켜요. 현재 장면은 블랙 미스트(차분하게, 빛만 살짝 번짐), 회상과 에필로그는 화이트 미스트(화사하고 몽환적). 학교 키트 렌즈(16-50mm)는 필터 지름 40.5mm예요.',edit:'필터는 렌즈 앞에 끼우는 것이라 장면마다 바꿔 끼워야 해요. 하나만 산다면 블랙 미스트를 사고, 회상 장면은 편집에서 글로우를 더해 화사하게 만드는 방법도 있어요(의견). 위 미리보기의 필터 메뉴로 차이를 비교해 보세요.'},
+ {n:8,shots:'S27 · S29',how:'마지막은 6학년 교실 앞문. 삼각대를 고정하고 같은 구도로, 졸업 뒤 빈 교실과 새로 들어오는 5학년을 각각 찍어요.',edit:'S27에서 S29로 이어질 때 구도가 똑같아야 시간이 흐른 느낌이 살아요. 바닥에 삼각대 다리 위치를 테이프로 표시.'},
+ {n:9,shots:'S27 · S29',how:'문 유리창 너머 교실을 비추던 카메라가 아주 천천히 뒤로 빠지고, 교실 안 빛이 오후의 주황빛에서 아침의 푸른빛으로 바뀌어요. 화이트밸런스를 일부러 다르게 찍어요(오후는 따뜻하게, 아침은 차갑게).',edit:'두 테이크를 디졸브로 잇고, 빛이 바뀌는 동안 창틀 그림자가 바닥을 지나가게 하면 시간이 흐르는 게 보여요.',obs:'참고 영상에서 본 장면: 문 유리창 너머 방을 비추던 카메라가 천천히 빠진 뒤, 같은 구도에 다른 인물이 가방을 들고 들어와 문을 열어요(시간의 흐름).'},
+ {n:10,shots:'S14 · S19 · S28',how:'토이 스토리 3의 흐름을 빌려 와요. 박스에 짐을 싸는 장면(S14), 빈 방을 바라보는 어른(S19, 담임선생님), 그리고 소중한 물건을 다음 아이에게 물려주는 마지막(S28). 우리 영상에서는 노란 모자가 그 물건이에요.',edit:'S28에서 모자를 건네고, S29에서 그 모자를 쓴 후배가 교실 문을 열면 처음 S01∼S03의 모자와 이야기가 한 바퀴 이어져요.',obs:'참고 영상에서 본 장면: 이 노래에 토이 스토리 장면을 엮은 가사 영상으로, 침대 위 ‘College’라 적힌 박스, 박스 속 장난감들, 마지막에 주인공이 장난감을 어린아이에게 건네는 장면이 나와요. 중간에는 다른 픽사 영화 장면도 섞여 있어요.'}
+];
+const PLAN=[
+ ['6학년 교실','S01 S02 S03 S14 S15 S16 S17 S18 S20 S22','창가 역광 오전∼오후','주인공, 1학년 대역(S03)','어릴 적 소품, 노란 모자, 전신거울, ‘졸업’ 박스, 봉(셀카봉·모노포드)'],
+ ['6학년 교실 앞문','S19 S27 S29','S27 졸업식 날 오후 · S29 다른 날 아침','담임선생님(S19), 5학년 2∼3명','삼각대, 바닥 테이프, 칠판 졸업 문구'],
+ ['운동장','S04 S05 S09 S10 S26 S28','해 질 녘 역광(해 지기 1∼2시간 전)','주인공, 1학년 대역, 친구 A·B, 6학년 전체(S26), 5학년 1명(S28)','짐벌·슈팅그립, 바닥 테이프, 노란 모자'],
+ ['본관 2층 창문','S13','오후 늦게(긴 그림자)','주인공','창틀 걸치기'],
+ ['도서관','S06 S21','창가 자연광','어릴 적 친구 A 대역, 1학년 대역','그림책, 작은 소품'],
+ ['복도·방송실 앞·현관','S07 S11 S23 S24','현관 밖이 밝은 시간','주인공, 친구 A·B, 친구들','졸업 장식, ON AIR 표시등'],
+ ['체육관(또는 시청각실)','S12','실내 조명','주인공, 친구 3∼4명','삼각대(절대 고정)'],
+ ['각 반 교실','S25','쉬는 시간','반별 후배 2∼3명','손팻말(크게, 짧게)']
+];
+const CAST=['주인공 · 6학년 1명, 거의 모든 컷','친구 A · 6학년, 밝게 따라오는 친구이자 소품을 준 친구(S10 S24)','친구 B · 6학년, 손잡고 끄는 친구(S09 S24)','어린 주인공 · 1∼2학년 대역, 주인공과 비슷한 머리·옷, 노란 모자(S03 S04 S21)','어린 친구 A · 1∼2학년 대역, 책 얼굴·선물 장면(S06 S21)','5학년 2∼3명 · 모자 받는 후배와 교실 들어오는 후배(S28 S29), 방송부원이면 편해요','담임선생님 · 선택(S19)','친구들 3∼4명 · 복도·체육관(S07 S12)','반별 후배 · 응원 팻말(S25, 제안)','6학년 전체 · 운동장 달리기(S26), 졸업식 연습 때 함께'];
+const PROPS=['어릴 적 모자(노란 모자처럼 눈에 띄는 것, 실제 소장품이면 최고)','보드게임 · 디벗 · 어릴 적 그림 · 인화한 사진','‘졸업’이라 쓴 이사 박스 + 굵은 매직','작은 소품: 블록 피규어나 키링(제안)','전신거울 · 그림책','미스트 필터 40.5mm(블랙 / 화이트) 또는 편집 글로우','삼각대 · 짐벌이나 슈팅그립 · 셀카봉/모노포드','블루투스 스피커 · 촬영 현장에서 노래를 틀어 동작을 박자에 맞추기','바닥 테이프 · 손팻말','출연 학생 초상권 동의서'];
+
+/* ===================== 상태 ===================== */
+let SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));
+let edited=false;
+try{const raw=localStorage.getItem('gradConti.secs2');if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length===SECS.length){arr.forEach((v,i)=>{if(typeof v==='number')SECS[i].st=v});edited=true}}}catch(e){}
+let total=250, cur=0, playing=false, lastTs=null, hasAudio=false, filterMode='auto', audioFile=null;
+let BPM=147, OFFS=0, SNAP='bar', CLICK=false, actx=null, lastBeat=null;
+try{const b=JSON.parse(localStorage.getItem('gradConti.beat')||'null');if(b){if(isFinite(b.bpm))BPM=b.bpm;if(isFinite(b.off))OFFS=b.off;if(b.snap)SNAP=b.snap}}catch(e){}
+const beatLen=()=>60/BPM, barLen=()=>180/BPM;
+function saveBeat(){try{localStorage.setItem('gradConti.beat',JSON.stringify({bpm:BPM,off:OFFS,snap:SNAP}))}catch(e){}}
+function snapT(t,u){return OFFS+Math.round((t-OFFS)/u)*u}
+const audio=document.getElementById('audio');
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')};
+const fmtD=s=>{const m=Math.floor(s/60),r=(s-m*60);return m+':'+(r<10?'0':'')+(Math.round(r*10)/10).toFixed(1)};
+const parseT=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+ +m[2];if(/^\d+(\.\d+)?$/.test(v))return +v;return NaN};
+
+function computeTiming(){
+  const unit=SNAP==='bar'?barLen():SNAP==='beat'?beatLen():0;
+  const starts=SECS.map((x,i)=>i===0?0:(unit?snapT(x.st,unit):x.st));
+  SECS.forEach((sec,i)=>{
+    const st=starts[i],en=i<SECS.length-1?starts[i+1]:total;sec.est=st;
+    const list=SH.filter(x=>x.sec===sec.id);const sum=list.reduce((a,x)=>a+x.w,0);let acc=0,prev=st;
+    list.forEach((x,k)=>{acc+=x.w;let b=k===list.length-1?en:st+(en-st)*acc/sum;
+      if(k<list.length-1&&unit){let sb=snapT(b,unit);if(!(sb>prev+0.35&&sb<en-0.35)){sb=snapT(b,beatLen());if(!(sb>prev+0.35&&sb<en-0.35))sb=b}b=sb}
+      x.st=prev;x.en=b;prev=b});
+  });
+}
+function shotIndexAt(t){let k=0;for(let i=0;i<SH.length;i++){if(SH[i].st<=t+1e-6)k=i}return k}
+function mistOf(s,t){if(filterMode!=='auto')return filterMode;return typeof s.mist==='function'?s.mist(t):s.mist}
+function svgOf(s,t){const m=mistOf(s,t);const fl=m==='black'?' filter="url(#fBlack)"':m==='white'?' filter="url(#fWhite)"':'';let body='';try{body=s.d(clamp(t))}catch(e){body=R(0,0,W,H,'#333')}return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><g${fl}>${R(0,0,W,H,'#000')}${body}</g></svg>`}
+const TRD={black:1.2,fade:.6,iris:.8,flash:.5};
+
+/* ===================== 렌더 ===================== */
+const layA=$('layA'),layB=$('layB'),ovF=$('ovFlash'),ovB=$('ovBlack');
+let aKey='',lastIdx=-1,lastDraw=-1;
+function render(force){
+  if(!force&&Math.abs(cur-lastDraw)<1/30)return;
+  lastDraw=cur;
+  const i=shotIndexAt(cur),s=SH[i];const lt=(cur-s.st)/(s.en-s.st);
+  layB.innerHTML=svgOf(s,lt);
+  const dt=cur-s.st,trd=TRD[s.tr]||0;
+  layB.style.opacity=1;layB.style.clipPath='none';ovF.style.opacity=0;ovB.style.opacity=0;layA.style.display='none';
+  if(trd&&dt<trd){
+    const p=dt/trd;
+    if(s.tr==='black'){ovB.style.opacity=1-ez(p)}
+    else if(i>0){
+      const key=SH[i-1].id+filterMode;
+      if(aKey!==key){layA.innerHTML=svgOf(SH[i-1],1);aKey=key}
+      layA.style.display='block';
+      if(s.tr==='fade')layB.style.opacity=ez(p);
+      else if(s.tr==='iris')layB.style.clipPath=`circle(${(ez(p)*75).toFixed(2)}% at 50% 48%)`;
+      else if(s.tr==='flash'){ovF.style.opacity=(1-Math.abs(p*2-1)).toFixed(3);layB.style.opacity=p<.5?0:1}
+    }
+  }
+  if(i!==lastIdx){lastIdx=i;showInfo(i)}
+  const m=mistOf(s,lt);const hm=$('hudMist');hm.textContent=m==='black'?'블랙 미스트':m==='white'?'화이트 미스트':'필터 없음';hm.className=m==='white'?'mist-w':m==='black'?'mist-b':'';
+  const bi=Math.floor((cur-OFFS)/beatLen()+1e-6),inBar=((bi%3)+3)%3,barNo=Math.floor(bi/3)+1;
+  $('hudBeat').textContent=(barNo>0?'마디 '+barNo:'준비')+' '+['●○○','○●○','○○●'][inBar];
+  const ci=CUES.findIndex(c=>cur>=c.a&&cur<c.b);if(ci!==lastCue){lastCue=ci;const stx=$('subText');stx.innerHTML=ci<0?'':CUES[ci].t.split('\n').map(l=>`<span class="ln ${/[가-힣]/.test(l)?'ko':'en'}">${esc(l)}</span>`).join('')}
+  $('timeText').textContent=fmt(cur)+' / '+fmt(total);
+  const ph=$('ph');if(ph)ph.style.left=(cur/total*100)+'%';
+  $('timeline').setAttribute('aria-valuenow',Math.round(cur));
+}
+let CUES=[],LYR=[],LYRMAN=false,tapIdx=-1,lastCue=-2;
+try{const o=JSON.parse(localStorage.getItem('gradConti.lyr')||'null');if(o){LYR=Array.isArray(o.cues)?o.cues:[];LYRMAN=!!o.man;setTimeout(()=>{$('lyrIn').value=o.text||''},0)}}catch(e){}
+function saveLyr(){try{localStorage.setItem('gradConti.lyr',JSON.stringify({cues:LYR,man:LYRMAN,text:$('lyrIn').value}))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseLyr(txt){const raw=txt.split(/\r?\n/).map(x=>x.trim());const out=[];let blk=0,act=0,open=false;
+  for(let i=0;i<raw.length;i++){const l=raw[i];if(!l){if(open){blk++;open=false}continue}
+    if(/^[●•·.\s]+$/.test(l)){if(open){blk++;open=false}act++;continue}
+    const k=/[가-힣]/.test(l),nx=raw[i+1];if(!k&&nx&&/[가-힣]/.test(nx)){out.push({t:l+'\n'+nx,blk,act});i++}else out.push({t:l,blk,act});open=true}
+  return out}
+const TPL=[8,3,3,2,4,4,3,3,2,2,4,3,3,8];
+function SE(id){return SECS.find(x=>x.id===id).est}
+function autoTime(){
+  if(!LYR.length)return;
+  const groups=[];LYR.forEach(c=>{(groups[c.blk]=groups[c.blk]||[]).push(c)});const bl=groups.filter(Boolean);
+  const vEnd=total-2.5,p1e=SE('post1')+6*barLen(),cb=(SE('post1')-SE('ch1'))/2,f=SE('fch');
+  const place=(cues,a,b)=>{const n=cues.length,d=(b-a)/n;cues.forEach((c,i)=>{let t=a+i*d;if($('chkTapSnap').checked)t=Math.max(0,snapT(t,beatLen()));c.a=t});cues.forEach((c,i)=>{c.b=i<n-1?cues[i+1].a-0.05:b-0.1})};
+  if(bl.length===TPL.length&&bl.every((g,i)=>g.length===TPL[i])){
+    const v2m=Math.max(SE('v2')+4,SE('pre2')-(SE('ch2')-SE('pre2'))),c2m=(SE('ch2')+SE('post2'))/2,p2m=(SE('post2')+SE('inst'))/2;
+    const sp=[[SE('v1'),SE('ch1')],[SE('ch1'),SE('ch1')+cb],[SE('ch1')+cb,SE('post1')],[SE('post1'),p1e],[SE('v2'),v2m],[v2m,SE('ch2')],[SE('ch2'),c2m],[c2m,SE('post2')],[SE('post2'),p2m],[p2m,SE('inst')],[SE('br'),f],[f,f+cb],[f+cb,f+2*cb],[f+2*cb,vEnd]];
+    bl.forEach((g,i)=>place(g,sp[i][0],sp[i][1]));return 'match';
+  }
+  const acts=[[SE('v1'),p1e],[SE('v2'),SE('inst')],[SE('br'),vEnd]];
+  [0,1,2].forEach(k=>{const cs=LYR.filter(c=>Math.min(c.act,2)===k);if(cs.length)place(cs,acts[k][0],acts[k][1])});return 'even';
+}
+function secAt(t){let n=SECS[0].name;SECS.forEach(x=>{if(x.est<=t+1e-6)n=x.name});return n}
+function lyrCues(){return LYR.filter(c=>c.a!=null).map(c=>({a:c.a,b:c.b,t:c.t}))}
+function showTap(){const el=$('tapNow');if(!LYR.length){el.textContent='아직 자막 줄이 없어요. 왼쪽에 가사를 붙여 넣어 주세요.';return}
+  const done=LYR.filter(c=>c.a!=null).length;const nx=tapIdx>=0&&tapIdx<LYR.length?LYR[tapIdx].t.replace(/\n/,' / '):(tapIdx>=LYR.length?'마지막 줄까지 맞췄어요.':'‘처음부터 싱크 시작’을 눌러 주세요.');
+  el.textContent=`${done}/${LYR.length}줄 완료 · 다음: ${nx}`}
+function srtTime(x){x=Math.max(0,x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=Math.floor(x%60),ms=Math.round((x-Math.floor(x))*1000);const p=(n,l=2)=>String(n).padStart(l,'0');return `${p(h)}:${p(m)}:${p(s2)},${p(ms===1000?999:ms,3)}`}
+function buildSubs(){if(!LYRMAN&&LYR.length)autoTime();CUES=lyrCues();lastCue=-2;showTap();
+  $('subTable').querySelector('tbody').innerHTML=CUES.map(c=>`<tr><td>${esc(c.sec?secName(c.sec):secAt(c.a))}</td><td class="st">${fmt(c.a)}∼${fmt(c.b)}</td><td style="white-space:pre-line">${esc(c.t)}</td></tr>`).join('');
+  $('srtBox').value=CUES.slice().sort((x,y)=>x.a-y.a).map((c,i)=>`${i+1}\n${srtTime(c.a)} --> ${srtTime(c.b)}\n${c.t}\n`).join('\n');}
+function barsOf(s){return Math.round((s.en-s.st)/barLen()*10)/10}
+function chipMist(m){return m==='white'?'<span class="chip past"><span class="dot" style="background:var(--past)"></span>화이트 미스트 · 회상</span>':'<span class="chip now"><span class="dot" style="background:var(--now)"></span>블랙 미스트 · 현재</span>'}
+function mistChips(s){if(typeof s.mist==='function'){return chipMist(s.mist(0))+chipMist(s.mist(1))}return chipMist(s.mist)}
+function secName(id){return SECS.find(x=>x.id===id).name}
+function showInfo(i){
+  const s=SH[i],part=PARTS[SECS.find(x=>x.id===s.sec).part];
+  $('hudShot').textContent=s.id;$('capText').textContent=s.cap;
+  $('info').innerHTML=`<div class="chips"><span class="chip" style="color:${part.hex};border-color:${part.hex}55">${part.name} · ${s.scene}</span><span class="chip">${secName(s.sec)}</span></div>
+  <div style="display:flex;gap:12px;align-items:baseline"><span class="no">${s.id}</span><span class="tc" style="font-family:var(--mono);color:var(--muted);font-size:13px">${fmt(s.st)}∼${fmt(s.en)} · ${(s.en-s.st).toFixed(1)}초 · ${barsOf(s)}마디</span></div>
+  <div class="tt">${s.title}</div>
+  <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==7).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
+  <dl class="kv"><dt>장소</dt><dd>${s.place}</dd><dt>샷</dt><dd>${s.size}</dd><dt>카메라</dt><dd>${s.move}</dd><dt>연기</dt><dd>${s.act}</dd></dl>
+  <div class="tip">${s.tip}</div>`;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',c.dataset.id===s.id));
+}
+
+/* ===================== 타임라인 ===================== */
+function buildTimeline(){
+  const tl=$('timeline');let h='';
+  for(let t=OFFS,k=0;t<total;t+=barLen(),k++){if(t>=0)h+=`<div class="bl${k%4===0?' m4':''}" style="left:${t/total*100}%"></div>`}
+  SECS.forEach((sec,i)=>{const en=i<SECS.length-1?SECS[i+1].est:total;h+=`<div class="band" style="left:${sec.est/total*100}%;width:${(en-sec.est)/total*100}%;background:${PARTS[sec.part].hex}" title="${sec.name}">${sec.name}</div>`});
+  SH.forEach(s=>{h+=`<div class="tick" style="left:${s.st/total*100}%"><b>${s.id.slice(1)}</b></div>`});
+  h+=`<div class="ph" id="ph"></div>`;tl.innerHTML=h;tl.setAttribute('aria-valuemax',Math.round(total));
+}
+function seek(t){cur=clamp(t,0,total-0.001);if(hasAudio){try{audio.currentTime=cur}catch(e){}}render(true)}
+(function(){
+  const tl=$('timeline');let drag=false;
+  const at=e=>{const r=tl.getBoundingClientRect();return (e.clientX-r.left)/r.width*total};
+  tl.addEventListener('pointerdown',e=>{drag=true;tl.setPointerCapture(e.pointerId);seek(at(e))});
+  tl.addEventListener('pointermove',e=>{if(drag)seek(at(e))});
+  tl.addEventListener('pointerup',()=>{drag=false});
+  tl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(cur+2);e.preventDefault()}if(e.key==='ArrowLeft'){seek(cur-2);e.preventDefault()}});
+})();
+
+/* ===================== 재생 ===================== */
+function tick(acc){try{if(!actx)return;const t0=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=acc?1760:1100;g.gain.setValueAtTime(acc?.4:.22,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.06);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+.07)}catch(e){}}
+function ensureCtx(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function setPlay(v){lastBeat=null;
+  playing=v;$('btnPlay').textContent=v?'❚❚ 정지':'▶ 재생';
+  if(hasAudio){if(v){audio.currentTime=cur;audio.play().catch(()=>{playing=false;$('btnPlay').textContent='▶ 재생'})}else audio.pause()}
+  lastTs=null;
+}
+function loop(ts){
+  if(playing){
+    if(hasAudio){cur=audio.currentTime;if(audio.ended){playing=false;$('btnPlay').textContent='▶ 재생'}}
+    else{if(lastTs!=null)cur+=(ts-lastTs)/1000;if(cur>=total){cur=total-0.001;setPlay(false)}}
+    const bi=Math.floor((cur-OFFS)/beatLen()+1e-6);
+    if(CLICK&&lastBeat!==null&&bi!==lastBeat&&bi>=0)tick(((bi%3)+3)%3===0);
+    lastBeat=bi;lastTs=ts;render(false);
+  }
+  requestAnimationFrame(loop);
+}
+$('btnPlay').addEventListener('click',()=>{if(cur>=total-0.05)seek(0);setPlay(!playing)});
+$('btnPrev').addEventListener('click',()=>{const i=shotIndexAt(cur);const j=(cur-SH[i].st<0.6&&i>0)?i-1:i;seek(SH[j].st+0.001)});
+$('btnNext').addEventListener('click',()=>{const i=shotIndexAt(cur);if(i<SH.length-1)seek(SH[i+1].st+0.001)});
+document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='select'||tag==='textarea'||tag==='summary')return;
+  if(e.code==='Space'&&e.target.id!=='btnPlay'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('btnPlay').click()}
+  if(e.key==='ArrowRight'&&e.target.id!=='timeline'){$('btnNext').click()}
+  if(e.key==='ArrowLeft'&&e.target.id!=='timeline'){$('btnPrev').click()}});
+$('selFilter').addEventListener('change',e=>{filterMode=e.target.value;aKey='';render(true)});
+$('chkCap').addEventListener('change',e=>$('stage').classList.toggle('nocap',!e.target.checked));
+$('chkSub').addEventListener('change',e=>$('stage').classList.toggle('nosub',!e.target.checked));
+$('btnLyrParse').addEventListener('click',()=>{LYR=parseLyr($('lyrIn').value);tapIdx=-1;LYRMAN=false;let how='';if(LYR.length)how=autoTime();saveLyr();buildSubs();render(true);$('lyrInfo').textContent=!LYR.length?'자막으로 만들 줄을 찾지 못했어요.':how==='match'?`자막 ${LYR.length}개를 노래 구성(1절·코러스·브리지…)에 맞춰 배치했어요.`:`자막 ${LYR.length}개를 간주(● ● ●) 기준으로 나눠 고르게 배치했어요. 탭 싱크로 다듬어 주세요.`});
+$('btnAuto').addEventListener('click',()=>{if(!LYR.length){$('lyrInfo').textContent='먼저 가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 눌러 주세요.';return}LYRMAN=false;tapIdx=-1;saveLyr();buildSubs();render(true);$('srtMsg').textContent='구간 시간 기준으로 다시 배치했어요.'});
+$('btnTapStart').addEventListener('click',()=>{if(!LYR.length){$('lyrInfo').textContent='먼저 가사를 붙여 넣고 ‘자막 줄 만들기’를 눌러 주세요.';return}
+  if(!hasAudio){$('tapNow').textContent='음원을 먼저 불러와 주세요. 노래를 들으며 눌러야 해서 음원이 필요해요.';return}
+  LYR.forEach(c=>{delete c.a;delete c.b});tapIdx=0;LYRMAN=true;saveLyr();buildSubs();seek(0);setPlay(true)});
+function tapNext(){if(tapIdx<0||tapIdx>=LYR.length)return;let t=cur;if($('chkTapSnap').checked)t=Math.max(0,snapT(t,beatLen()));
+  const prev=LYR[tapIdx-1];if(prev&&prev.a!=null)prev.b=Math.min(t-0.05,prev.a+7);
+  LYR[tapIdx].a=t;LYR[tapIdx].b=Math.min(total,t+4);tapIdx++;saveLyr();buildSubs();render(true)}
+$('btnTapNext').addEventListener('click',tapNext);
+$('btnTapUndo').addEventListener('click',()=>{if(tapIdx<=0)return;tapIdx--;delete LYR[tapIdx].a;delete LYR[tapIdx].b;const prev=LYR[tapIdx-1];if(prev&&prev.a!=null)prev.b=Math.min(total,prev.a+4);saveLyr();buildSubs();render(true)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||tapIdx<0||tapIdx>=LYR.length)return;const tg=(e.target.tagName||'').toLowerCase();if(tg==='textarea'||tg==='input'||tg==='select'||tg==='button')return;e.preventDefault();tapNext()});
+$('btnSrt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('srtBox').value);$('srtMsg').textContent='복사했어요. 메모장에 붙여 넣고 .srt로 저장하면 편집 프로그램에서 자막으로 불러올 수 있어요.'}catch(e){$('srtBox').select();$('srtMsg').textContent='자동 복사가 막혀 있어요. 아래 칸이 선택됐으니 Ctrl+C로 복사해 주세요.'}});
+$('chkLb').addEventListener('change',e=>$('stage').classList.toggle('letterbox',e.target.checked));
+$('audioIn').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;audioFile=file;
+  try{audio.src=URL.createObjectURL(file)}catch(err){$('audioNote').textContent='이 파일을 열 수 없어요. mp3나 m4a 파일로 다시 시도해 주세요.';return}
+  audio.onloadedmetadata=()=>{
+    if(isFinite(audio.duration)&&audio.duration>SECS[SECS.length-1].st+5){total=audio.duration;hasAudio=true;$('audioNote').textContent=`불러온 음원: ${file.name} (${fmt(total)}). 이제 노래와 함께 재생돼요. 구간이 어긋나면 아래 ‘구간 시간 맞추기’에서 고쳐 주세요.`}
+    else{hasAudio=false;$('audioNote').textContent='음원 길이가 마지막 구간 시작 시간보다 짧아요. 구간 시간을 먼저 고친 뒤 다시 불러와 주세요.';return}
+    setPlay(false);refresh();seek(0);detectBeat();
+  };
+  audio.onerror=()=>{$('audioNote').textContent='이 파일을 재생할 수 없어요. mp3나 m4a 파일로 다시 시도해 주세요.'};
+});
+
+/* ===================== 구간 편집 ===================== */
+function buildSecEditor(){
+  const g=$('secGrid');
+  g.innerHTML=SECS.map((s,i)=>`<div class="secrow"><label for="sec_${s.id}"><span class="dot" style="background:${PARTS[s.part].hex};margin-right:6px"></span>${s.name}</label><input id="sec_${s.id}" value="${fmtD(s.st)}" ${i===0?'disabled':''} inputmode="decimal" aria-label="${s.name} 시작 시간"><button class="btn" type="button" data-i="${i}" ${i===0?'disabled':''}>지금 위치로</button></div>`).join('');
+  g.querySelectorAll('input').forEach((inp,i)=>inp.addEventListener('change',()=>setSec(i,parseT(inp.value),inp)));
+  g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;setSec(i,Math.round(cur*10)/10,g.querySelectorAll('input')[i])}));
+  const st=$('syncState'),tc=$('tempChip');
+  if(edited){st.textContent='직접 맞춘 값';st.className='chip now';tc.style.display='none'}else{st.textContent='가사 영상 기준 추정값';st.className='chip warn';tc.style.display=''}
+}
+function setSec(i,v,inp){
+  const err=$('secErr');
+  const prev=i>0?SECS[i-1].st:-1,next=i<SECS.length-1?SECS[i+1].st:total;
+  if(!isFinite(v)){err.textContent=`${SECS[i].name}: m:ss 형식(예: 1:05)으로 입력해 주세요.`;inp&&inp.classList.add('bad');return}
+  if(v<=prev||v>=next){err.textContent=`${SECS[i].name}: 앞 구간(${fmt(prev)})보다 늦고 다음 구간(${fmt(next)})보다 일러야 해요.`;inp&&inp.classList.add('bad');return}
+  err.textContent='';SECS[i].st=v;edited=true;
+  try{localStorage.setItem('gradConti.secs2',JSON.stringify(SECS.map(s=>s.st)))}catch(e){}
+  refresh();
+}
+$('btnReset').addEventListener('click',()=>{SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));edited=false;try{localStorage.removeItem('gradConti.secs2')}catch(e){}$('secErr').textContent='';refresh()});
+function refresh(){syncBeatUI();computeTiming();buildSubs();buildTimeline();buildSecEditor();updateCardTimes();aKey='';lastIdx=-1;render(true)}
+
+/* ===================== 콘티·가이드·계획 ===================== */
+function buildBoards(){
+  let h='';
+  [1,2,3,4].forEach(pn=>{
+    const p=PARTS[pn];const secIds=SECS.filter(s=>s.part===pn).map(s=>s.id);
+    h+=`<div class="parthead" style="--pc:${p.hex}"><span class="ps">${p.scenes}</span><h3 style="font-family:var(--display);font-size:22px">${p.name} <span style="color:var(--muted);font-weight:400;font-size:16px">${p.sub}</span></h3><p>${p.desc}</p></div><div class="grid">`;
+    SH.filter(s=>secIds.includes(s.sec)).forEach(s=>{
+      h+=`<article class="card" data-id="${s.id}"><button class="thumb" type="button" data-id="${s.id}" aria-label="${s.id} 부터 재생">${svgOf(s,s.id==='S17'?0.3:s.id==='S03'?0.85:s.id==='S04'?0.62:s.id==='S15'?0.3:0.6)}<span class="play">▶ 여기부터</span></button>
+      <div class="body"><div class="row1"><span class="sn">${s.id}</span><span class="tc" data-tc="${s.id}"></span><span class="chip">${secName(s.sec)}</span></div>
+      <div class="ct">${s.title}</div>
+      <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==7).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
+      <dl class="kv"><dt>장소</dt><dd>${s.place}</dd><dt>샷</dt><dd>${s.size}</dd><dt>카메라</dt><dd>${s.move}</dd><dt>연기</dt><dd>${s.act}</dd></dl>
+      <div class="tip">${s.tip}</div></div></article>`;
+    });
+    h+='</div>';
+  });
+  $('boards').innerHTML=h;
+  $('boards').querySelectorAll('.thumb').forEach(b=>b.addEventListener('click',()=>{const s=SH.find(x=>x.id===b.dataset.id);seek(s.st+0.001);setPlay(true);$('player').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}));
+}
+function updateCardTimes(){document.querySelectorAll('[data-tc]').forEach(el=>{const s=SH.find(x=>x.id===el.dataset.tc);el.textContent=`${fmt(s.st)}∼${fmt(s.en)} · ${barsOf(s)}마디`})}
+function buildTech(){
+  $('techGrid').innerHTML=TECHDOC.map(d=>`<article class="tcard"><span class="tn">기법 #${d.n} · ${d.shots}</span><h3>${TECH[d.n]}</h3><div class="lab">촬영</div><p>${d.how}</p><div class="lab">편집</div><p>${d.edit}</p>${d.obs?`<p class="obs">${d.obs}</p>`:''}</article>`).join('');
+}
+function buildPlan(){
+  $('planTable').querySelector('tbody').innerHTML=PLAN.map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="sn">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+  let saved={};try{saved=JSON.parse(localStorage.getItem('gradConti.checks')||'{}')||{}}catch(e){}
+  const mk=(arr,key)=>arr.map((t,i)=>{const id=`${key}${i}`;const [a,...b]=t.split(' · ');return `<label class="check" for="${id}"><input type="checkbox" id="${id}" ${saved[id]?'checked':''}><span>${a}${b.length?` <small>${b.join(' · ')}</small>`:''}</span></label>`}).join('');
+  $('castList').innerHTML=mk(CAST,'c');$('propList').innerHTML=mk(PROPS,'p');
+  document.querySelectorAll('.check input').forEach(c=>c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem('gradConti.checks',JSON.stringify(saved))}catch(e){}}));
+}
+
+function syncBeatUI(){$('inBpm').value=BPM;$('inOff').value=(Math.round(OFFS*100)/100).toFixed(2);$('selSnap').value=SNAP}
+$('inBpm').addEventListener('change',e=>{const v=+e.target.value;if(v>=60&&v<=240){BPM=v;saveBeat();refresh()}else{$('beatMsg').textContent='BPM은 60∼240 사이로 입력해 주세요.';syncBeatUI()}});
+$('inOff').addEventListener('change',e=>{const v=+e.target.value;if(v>=0&&v<5){OFFS=v%barLen();saveBeat();refresh()}else{$('beatMsg').textContent='첫 박 위치는 0∼5초 사이로 입력해 주세요.';syncBeatUI()}});
+$('selSnap').addEventListener('change',e=>{SNAP=e.target.value;saveBeat();refresh()});
+$('chkClick').addEventListener('change',e=>{CLICK=e.target.checked;if(CLICK)ensureCtx()});
+$('btnTap').addEventListener('click',()=>{OFFS=((cur%barLen())+barLen())%barLen();saveBeat();refresh();$('beatMsg').textContent=`첫 박을 ${OFFS.toFixed(2)}초 기준으로 맞췄어요.`});
+function shiftAll(d){for(let i=1;i<SECS.length;i++)SECS[i].st=Math.max(0.5,SECS[i].st+d);edited=true;try{localStorage.setItem('gradConti.secs2',JSON.stringify(SECS.map(x=>x.st)))}catch(e){}refresh()}
+$('btnShiftM').addEventListener('click',()=>shiftAll(-0.5));$('btnShiftP').addEventListener('click',()=>shiftAll(0.5));
+$('btnDetect').addEventListener('click',()=>detectBeat());
+async function detectBeat(){
+  const msg=$('beatMsg');
+  if(!audioFile){msg.textContent='먼저 ‘음원 불러오기’로 노래 파일을 열어 주세요.';return}
+  msg.textContent='박자를 찾는 중이에요…';ensureCtx();
+  try{
+    const ab=await audioFile.arrayBuffer();
+    const buf=await new Promise((res,rej)=>{const pr=actx.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej)});
+    const sr=buf.sampleRate,hop=Math.round(sr/100),n=Math.floor(buf.length/hop),chs=[];
+    for(let k=0;k<buf.numberOfChannels;k++)chs.push(buf.getChannelData(k));
+    const env=new Float32Array(n);
+    for(let i=0;i<n;i++){let s2=0;const a=i*hop;for(let j=0;j<hop;j+=2){let v=0;for(const c of chs)v+=c[a+j]||0;s2+=v*v}env[i]=Math.log(1e-4+s2)}
+    const fl=new Float32Array(n);for(let i=1;i<n;i++)fl[i]=Math.max(0,env[i]-env[i-1]);
+    const sm=new Float32Array(n);for(let i=1;i<n-1;i++)sm[i]=(fl[i-1]+2*fl[i]+fl[i+1])/4;
+    let best={sc:-1,bpm:147,ph:0};
+    for(let bpm=145;bpm<=149.001;bpm+=0.02){const bl=6000/bpm;for(let ph=0;ph<bl;ph+=1){let a=0,c=0;for(let x=ph;x<n;x+=bl){a+=sm[Math.round(x)];c++}a/=c;if(a>best.sc)best={sc:a,bpm,ph}}}
+    const bl=6000/best.bpm;let bj=0,bs=-1;
+    for(let j=0;j<3;j++){let a=0;for(let x=best.ph+j*bl;x<n;x+=3*bl)a+=sm[Math.round(x)];if(a>bs){bs=a;bj=j}}
+    BPM=Math.round(best.bpm*100)/100;OFFS=((best.ph+bj*bl)/100)%(3*bl/100);saveBeat();refresh();
+    msg.textContent=`찾은 값: BPM ${BPM}, 첫 박 ${OFFS.toFixed(2)}초. ‘박자 소리’를 켜고 재생해 맞는지 들어 보세요. 마디 첫 박이 한 박 밀려 있으면 ‘지금이 마디 첫 박’으로 고쳐요.`;
+  }catch(err){msg.textContent='이 파일에서는 박자를 찾지 못했어요. ‘박자 소리’를 켜고 ‘지금이 마디 첫 박’으로 직접 맞춰 주세요.'}
+}
+syncBeatUI();
+
+computeTiming();buildSubs();buildTimeline();buildSecEditor();buildBoards();updateCardTimes();buildTech();buildPlan();
+seek(5.5);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
