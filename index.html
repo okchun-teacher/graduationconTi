@@ -97,6 +97,10 @@ label.tog{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font
 .secrow .btn{padding:4px 8px;font-size:12px}
 .err{color:#ffb38a;font-size:13px;min-height:1em}
 .note{color:var(--muted);font-size:13px;margin:0 0 10px}
+.ptabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.ptabs a{padding:10px 14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-weight:600;margin-bottom:-1px}
+.ptabs a:hover{color:var(--text)}
+.ptabs a.on{color:var(--text);border-bottom-color:var(--accent)}
 .beatbox{display:grid;gap:8px;margin:2px 0 12px}
 .beatrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
 .beatrow input{width:84px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font-family:var(--mono);margin-left:4px}
@@ -179,17 +183,12 @@ footer ul{margin:0;padding-left:18px}
 </svg>
 
 <div class="wrap">
+<nav class="ptabs" aria-label="영상 선택"><a href="#broadcast" data-p="bc">① 방송부 축전 영상</a><a href="#grade6" data-p="g6">② 6학년 졸업 영상</a></nav>
 <header>
-  <div class="eyebrow">IBS 일신방송부 · 졸업 축전 영상</div>
-  <h1>졸업 축전 영상 콘티</h1>
-  <p class="lede">AJR 「Don't Throw Out My Legos」를 배경음악으로 가정한 30컷 콘티와 미리보기예요. 컷 경계는 노래 마디(3박)에 맞춰 잘려요. 컷 그림은 구도와 움직임을 보여주는 약식 그림이고, 미스트 필터는 화면 효과로 흉내 낸 것이에요.</p>
-  <div class="chips">
-    <span class="chip">곡 길이 4:10 · 3/4박자 · 147 BPM</span>
-    <span class="chip">1마디 ≈ 1.22초 (계산값)</span>
-    <span class="chip now"><span class="dot" style="background:var(--now)"></span>현재 장면 = 블랙 미스트</span>
-    <span class="chip past"><span class="dot" style="background:var(--past)"></span>회상 장면 = 화이트 미스트</span>
-    <span class="chip warn" id="tempChip">구간 시간은 가사 영상 기준 추정값(±1∼2초). 음원을 불러와 확인해 주세요</span>
-  </div>
+  <div class="eyebrow" id="hdrEyebrow"></div>
+  <h1 id="hdrTitle"></h1>
+  <p class="lede" id="hdrLede"></p>
+  <div class="chips" id="hdrChips"></div>
 </header>
 
 <div class="player" id="player">
@@ -234,7 +233,7 @@ footer ul{margin:0;padding-left:18px}
     <div class="beatrow">
       <label for="inBpm">BPM <input id="inBpm" type="number" step="0.01" min="60" max="240"></label>
       <label for="inOff">첫 박 위치(초) <input id="inOff" type="number" step="0.01" min="0" max="5"></label>
-      <label for="selSnap">컷 맞춤 <select id="selSnap"><option value="bar">마디(3박)마다</option><option value="beat">박마다</option><option value="off">끄기</option></select></label>
+      <label for="selSnap">컷 맞춤 <select id="selSnap"><option value="bar" id="optBar">마디(3박)마다</option><option value="beat">박마다</option><option value="off">끄기</option></select></label>
       <label class="tog" for="chkClick"><input type="checkbox" id="chkClick"> 박자 소리</label>
     </div>
     <div class="beatrow">
@@ -245,21 +244,22 @@ footer ul{margin:0;padding-left:18px}
       <span class="note" id="beatMsg" style="margin:0"></span>
     </div>
   </div>
-  <p class="note">BPM 147과 3/4박자는 위키백과 값이고, 구간 시작 시간은 이 노래의 가사 영상 자막이 바뀌는 시점을 재서 넣은 추정값이에요. 음원 파일마다 앞부분 무음 길이가 달라 1∼2초 어긋날 수 있어요. 음원을 불러오면 박자를 자동으로 찾아요. ‘박자 소리’를 켜고 들으면서 맞는지 확인하고, 어긋나면 노래의 첫 박에서 ‘지금이 마디 첫 박’을 누르세요. 구간은 ‘지금 위치로’나 m:ss 입력으로 고치면 되고, 이 브라우저에 저장돼요.</p>
+  <p class="note" id="syncNote"></p>
   <div class="secgrid" id="secGrid"></div>
   <div class="ctrl" style="margin:0 0 12px"><button class="btn" id="btnReset" type="button">추정값으로 되돌리기</button><span class="err" id="secErr"></span></div>
 </details>
 
 
 <section id="storyboard">
-  <h2>콘티 30컷</h2>
-  <p class="note">그림을 누르면 그 컷부터 미리보기가 재생돼요. 구도 그림은 약식이에요. 실제 촬영은 학교 공간에 맞게 조정하세요.</p>
+  <h2 id="sbTitle"></h2>
+  <p class="note" id="sbNote"></p>
+  <p class="note" id="shareNote"></p>
   <div id="boards"></div>
 </section>
 
 <section id="subtitles">
   <h2>가사 자막</h2>
-  <p class="note">가사 파일 내용을 아래 칸에 한 번 붙여 넣으면, 구간 시간에 맞춰 줄마다 자동으로 배치돼요. 미리보기에서는 영어는 흰색, 한국어는 노란색으로 아래 레터박스 안에 나와요. 더 정확히 맞추려면 오른쪽 탭 싱크로 줄마다 직접 눌러 주세요. 붙여 넣은 가사는 이 브라우저에만 저장되고 페이지에는 들어가지 않아요.</p>
+  <p class="note" id="subNote"></p>
   <div class="two" style="margin-top:0">
     <div class="box">
       <h3>1. 가사 붙여 넣기</h3>
@@ -289,8 +289,8 @@ footer ul{margin:0;padding-left:18px}
 </section>
 
 <section id="techniques">
-  <h2>쓰고 싶은 기법 9가지, 이렇게 찍어요</h2>
-  <p class="note">참고 영상 3개는 제가 화면을 직접 열어 본 장면을 적었어요. 프레임 몇 장으로 본 것이라 세부 동작은 원본 영상으로 한 번 더 확인해 주세요.</p>
+  <h2 id="techTitle"></h2>
+  <p class="note" id="techNote"></p>
   <div class="tgrid" id="techGrid"></div>
 </section>
 
@@ -304,16 +304,7 @@ footer ul{margin:0;padding-left:18px}
   </div>
 </section>
 
-<footer>
-  <div>미스트 필터: ZV-E10 II 렌즈 키트의 16-50mm 렌즈는 필터 지름 40.5mm예요(소니 사양표). 필터를 사지 않으면 편집 프로그램의 글로우·블룸 효과로 비슷하게 낼 수 있어요.</div>
-  <div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의도 함께 챙겨 주세요.</div>
-  <div>참고 자료</div>
-  <ul>
-    <li><a href="https://en.wikipedia.org/wiki/Don%27t_Throw_Out_My_Legos">Don't Throw Out My Legos (Wikipedia)</a> · 곡 길이·박자·템포</li>
-    <li><a href="https://www.sony.co.in/electronics/camera-lenses/selp1650">Sony E PZ 16-50mm F3.5-5.6 OSS 사양</a> · 필터 지름</li>
-    <li>참고 영상: <a href="https://www.youtube.com/shorts/25LPLPo1j7g">무빙 전환(무인도의 디바 1화)</a> · <a href="https://www.youtube.com/shorts/VMIQRv9ReKU">부감 틸트(DJI 코리아)</a> · <a href="https://www.youtube.com/shorts/Z6UpCFXNx1o">시간의 흐름(무인도의 디바 11화)</a></li>
-  </ul>
-</footer>
+<footer id="footBox"></footer>
 </div>
 <audio id="audio" preload="auto"></audio>
 
@@ -770,18 +761,18 @@ D.handoff=t=>{
 };
 
 /* ===================== 데이터 ===================== */
-const PARTS={1:{name:'1부 · 키덜트',sub:'아직 어른이 되기엔 싫은 학생',scenes:'씬 1',col:'var(--p1)',hex:'#f0cf8a',desc:'주인공의 교실. 책상 위 보드게임, 디벗, 어릴 적 그림과 사진. 어릴 때 쓰던 모자를 만지작거리며 거울을 봅니다. 거울을 통해 1학년 시절로 넘어가는 회상이 이어져요.'},
+const BC_PARTS={1:{name:'1부 · 키덜트',sub:'아직 어른이 되기엔 싫은 학생',scenes:'씬 1',col:'var(--p1)',hex:'#f0cf8a',desc:'주인공의 교실. 책상 위 보드게임, 디벗, 어릴 적 그림과 사진. 어릴 때 쓰던 모자를 만지작거리며 거울을 봅니다. 거울을 통해 1학년 시절로 넘어가는 회상이 이어져요.'},
 2:{name:'2부 · 아쉬움',sub:'졸업을 기다렸지만, 막상 하려니 아쉽고',scenes:'씬 2 · 씬 3',col:'var(--p2)',hex:'#8fb3d9',desc:'씬 2: 들뜬 친구들을 바라보며 교정을 거닐고, 장난치던 곳과 방송실 앞을 애틋하게 바라봅니다. 씬 3: ‘졸업’ 박스에 물건을 담다 옛날 사진을 품에 안고 울컥하고, 문가에 선 담임선생님과 눈이 마주칩니다.'},
 3:{name:'3부 · 다시 일어나기',sub:'두 발로 다시 일어나 미래를 향해',scenes:'씬 4',col:'var(--p3)',hex:'#9ccf9a',desc:'주머니 속 작은 소품을 발견하고, 그 소품을 준 친구와의 기억에 미소. 박스를 내려놓고 두 발로 당당하게 앞으로 걸어 나갑니다.'},
 4:{name:'에필로그 · 바통 터치',sub:'물려주고, 이어받고',scenes:'엔딩',col:'var(--p4)',hex:'#c9a6e8',desc:'비워진 6학년 교실. 주인공이 노란 모자를 5학년 후배에게 건네고, 그 모자를 쓴 후배가 같은 교실 문을 엽니다. 토이 스토리 3의 마지막, 장난감을 다음 아이에게 물려주는 장면에서 가져온 구조예요.'}};
-const DEFAULT_SECS=[
+const BC_SECS=[
  {id:'intro',name:'Intro',part:1,st:0},{id:'v1',name:'Verse 1',part:1,st:30.5},
  {id:'pre1',name:'Pre-Chorus 1',part:2,st:49.5},{id:'ch1',name:'Chorus 1',part:2,st:55.8},{id:'post1',name:'Post-Chorus 1 · 간주',part:2,st:80.5},
  {id:'v2',name:'Verse 2',part:2,st:102.3},{id:'pre2',name:'Pre-Chorus 2',part:2,st:121.7},{id:'ch2',name:'Chorus 2',part:2,st:127.2},{id:'post2',name:'Post-Chorus 2',part:2,st:152.5},
  {id:'inst',name:'간주',part:3,st:168},{id:'br',name:'Bridge',part:3,st:173.3},{id:'fch',name:'Final Chorus',part:3,st:187.5},
  {id:'outro',name:'Outro',part:4,st:229}];
-const TECH={1:'나무·가로등 와이프',2:'손가락 원 프레임',3:'손잡고 달리기',4:'책 뒤 얼굴 → 미소',5:'무빙 전환(현실→회상)',6:'틸트·크레인 부감',7:'미스트 필터',8:'6학년 → 5학년 교실',9:'시간의 흐름 무빙',10:'물려주기(토이 스토리 3)'};
-const SH=[
+const BC_TECH={1:'나무·가로등 와이프',2:'손가락 원 프레임',3:'손잡고 달리기',4:'책 뒤 얼굴 → 미소',5:'무빙 전환(현실→회상)',6:'틸트·크레인 부감',7:'미스트 필터',8:'6학년 → 5학년 교실',9:'시간의 흐름 무빙',10:'물려주기(토이 스토리 3)'};
+const BC_SH=[
  {id:'S01',sec:'intro',w:1,scene:'씬 1',title:'책상 위 어린 시절',cap:'책상 위를 천천히 미끄러지듯 훑음',place:'6학년 교실 · 창가 책상',size:'인서트 · 위에서 45°',move:'슬라이드(트럭) 좌→우, 아주 천천히',act:'소품만. 보드게임 → 디벗 → 어릴 적 그림 → 사진 → 작은 블록 → 노란 모자 순서로 배치',tip:'창문 역광을 등지게 두면 소품 가장자리가 빛나요. 인트로가 길어서(약 30초) 3컷을 여유 있게 써요.',tech:[7],mist:'black',tr:'black',d:D.s01},
  {id:'S02',sec:'intro',w:.8,scene:'씬 1',title:'모자를 만지작',cap:'어릴 적 모자를 만지작거리는 손',place:'6학년 교실 · 창가 책상',size:'클로즈업',move:'고정 → 아주 느린 푸시인',act:'모자 챙을 엄지로 쓸어 보다 살짝 접었다 폄. 망설이는 손',tip:'렌즈를 50mm 쪽으로 두고 모자에 초점을 맞추면 뒤 소품이 흐려져요.',tech:[7],mist:'black',tr:'cut',d:D.s02},
  {id:'S03',sec:'intro',w:1.2,scene:'씬 1',title:'거울 앞, 그리고 어린 나',cap:'카메라가 뒤통수를 스치면 거울 속엔 1학년의 나',place:'교실 전신거울(사물함 옆)',size:'오버숄더 → 거울 미디엄',move:'수평 이동, 뒤통수를 스치며 화면을 가림',act:'모자를 써 보고 거울을 봄. 담담한 표정 → 컷 뒤 거울 속 1학년 대역이 같은 모자를 쓰고 방긋',tip:'거울에 카메라가 비치지 않게 비스듬히. 머리카락이 화면을 꽉 채운 순간을 1절 첫 박에 맞춰 컷.',tech:[5,7],mist:'black',tr:'cut',d:D.s03},
@@ -813,7 +804,7 @@ const SH=[
  {id:'S29',sec:'outro',w:1,scene:'엔딩',title:'그리고, 다음 봄',cap:'모자를 쓴 5학년이 같은 교실 문을 엶',place:'6학년 교실 앞문',size:'고정 풀샷',move:'고정(S27 마지막 프레임과 같은 구도)',act:'책가방 멘 5학년 2∼3명이 들어오고, 노란 모자를 쓴 후배가 문을 열어 교실 안을 들여다봄',tip:'바닥 테이프로 삼각대 위치·높이를 표시해 S27과 프레임을 맞춰요.',tech:[8,9,7],mist:'white',tr:'cut',d:D.s27},
  {id:'S30',sec:'outro',w:.6,scene:'엔딩',title:'엔딩 타이틀',cap:'졸업을 축하합니다',place:'—',size:'타이틀',move:'—',act:'문구는 제안이에요. 방송부·후배 이름 크레딧',tip:'노래 마지막 음이 끝나기 1∼2초 전에 타이틀이 완전히 떠 있게.',tech:[7],mist:'white',tr:'fade',d:D.s28}
 ];
-const TECHDOC=[
+const BC_TECHDOC=[
  {n:1,shots:'S04',how:'카메라와 인물이 같은 방향·같은 속도로 나란히 이동해요. 전경의 나무나 가로등을 렌즈 가까이 두면 지나갈 때 화면을 크게 가려요. 1학년 대역과 6학년 주인공을 같은 출발점, 같은 동선, 같은 카메라 높이로 따로 찍어요. 바닥에 테이프로 출발점과 멈출 곳을 표시해 두세요.',edit:'나무가 화면을 가장 많이 덮은 프레임에서 두 클립을 이어요. 경계가 보이면 나무 모양 마스크로 앞 클립을 조금 더 끌고 가요. 6학년은 나무를 지나 2∼3걸음 뒤 멈추게.'},
  {n:2,shots:'S08 → S09',how:'카메라 바로 앞 20∼30cm에 손으로 원을 만들어요. 초점은 수동(MF)으로 학교에 맞춰 두면 손이 자연스럽게 흐려져요.',edit:'원 중심으로 확대 키프레임을 넣다가, 다음 컷(S09)이 원 모양 마스크로 열리게 이으면 원 속으로 들어가는 전환이 돼요. 원이 열리는 순간이 코러스 첫 박.'},
  {n:3,shots:'S09 · S10',how:'S09는 촬영자가 주인공 자리에서 한 손으로 친구 손을 잡고, 앞 친구가 뒤돌아보며 웃는 모습을 찍어요. S10은 따로, 뒤에서 따라오는 밝은 친구를 마주 보며 뒷걸음으로 찍어요. 해 질 녘 역광이 가장 예뻐요.',edit:'두 컷을 마디마다 번갈아 붙이면 손잡고 달리는 한 장면처럼 보여요. 안전: 평평한 운동장, 보조자가 촬영자 어깨를 잡고 동행.'},
@@ -825,7 +816,7 @@ const TECHDOC=[
  {n:9,shots:'S27 · S29',how:'문 유리창 너머 교실을 비추던 카메라가 아주 천천히 뒤로 빠지고, 교실 안 빛이 오후의 주황빛에서 아침의 푸른빛으로 바뀌어요. 화이트밸런스를 일부러 다르게 찍어요(오후는 따뜻하게, 아침은 차갑게).',edit:'두 테이크를 디졸브로 잇고, 빛이 바뀌는 동안 창틀 그림자가 바닥을 지나가게 하면 시간이 흐르는 게 보여요.',obs:'참고 영상에서 본 장면: 문 유리창 너머 방을 비추던 카메라가 천천히 빠진 뒤, 같은 구도에 다른 인물이 가방을 들고 들어와 문을 열어요(시간의 흐름).'},
  {n:10,shots:'S14 · S19 · S28',how:'토이 스토리 3의 흐름을 빌려 와요. 박스에 짐을 싸는 장면(S14), 빈 방을 바라보는 어른(S19, 담임선생님), 그리고 소중한 물건을 다음 아이에게 물려주는 마지막(S28). 우리 영상에서는 노란 모자가 그 물건이에요.',edit:'S28에서 모자를 건네고, S29에서 그 모자를 쓴 후배가 교실 문을 열면 처음 S01∼S03의 모자와 이야기가 한 바퀴 이어져요.',obs:'참고 영상에서 본 장면: 이 노래에 토이 스토리 장면을 엮은 가사 영상으로, 침대 위 ‘College’라 적힌 박스, 박스 속 장난감들, 마지막에 주인공이 장난감을 어린아이에게 건네는 장면이 나와요. 중간에는 다른 픽사 영화 장면도 섞여 있어요.'}
 ];
-const PLAN=[
+const BC_PLAN=[
  ['6학년 교실','S01 S02 S03 S14 S15 S16 S17 S18 S20 S22','창가 역광 오전∼오후','주인공, 1학년 대역(S03)','어릴 적 소품, 노란 모자, 전신거울, ‘졸업’ 박스, 봉(셀카봉·모노포드)'],
  ['6학년 교실 앞문','S19 S27 S29','S27 졸업식 날 오후 · S29 다른 날 아침','담임선생님(S19), 5학년 2∼3명','삼각대, 바닥 테이프, 칠판 졸업 문구'],
  ['운동장','S04 S05 S09 S10 S26 S28','해 질 녘 역광(해 지기 1∼2시간 전)','주인공, 1학년 대역, 친구 A·B, 6학년 전체(S26), 5학년 1명(S28)','짐벌·슈팅그립, 바닥 테이프, 노란 모자'],
@@ -835,18 +826,278 @@ const PLAN=[
  ['체육관(또는 시청각실)','S12','실내 조명','주인공, 친구 3∼4명','삼각대(절대 고정)'],
  ['각 반 교실','S25','쉬는 시간','반별 후배 2∼3명','손팻말(크게, 짧게)']
 ];
-const CAST=['주인공 · 6학년 1명, 거의 모든 컷','친구 A · 6학년, 밝게 따라오는 친구이자 소품을 준 친구(S10 S24)','친구 B · 6학년, 손잡고 끄는 친구(S09 S24)','어린 주인공 · 1∼2학년 대역, 주인공과 비슷한 머리·옷, 노란 모자(S03 S04 S21)','어린 친구 A · 1∼2학년 대역, 책 얼굴·선물 장면(S06 S21)','5학년 2∼3명 · 모자 받는 후배와 교실 들어오는 후배(S28 S29), 방송부원이면 편해요','담임선생님 · 선택(S19)','친구들 3∼4명 · 복도·체육관(S07 S12)','반별 후배 · 응원 팻말(S25, 제안)','6학년 전체 · 운동장 달리기(S26), 졸업식 연습 때 함께'];
-const PROPS=['어릴 적 모자(노란 모자처럼 눈에 띄는 것, 실제 소장품이면 최고)','보드게임 · 디벗 · 어릴 적 그림 · 인화한 사진','‘졸업’이라 쓴 이사 박스 + 굵은 매직','작은 소품: 블록 피규어나 키링(제안)','전신거울 · 그림책','미스트 필터 40.5mm(블랙 / 화이트) 또는 편집 글로우','삼각대 · 짐벌이나 슈팅그립 · 셀카봉/모노포드','블루투스 스피커 · 촬영 현장에서 노래를 틀어 동작을 박자에 맞추기','바닥 테이프 · 손팻말','출연 학생 초상권 동의서'];
+const BC_CAST=['주인공 · 6학년 1명, 거의 모든 컷','친구 A · 6학년, 밝게 따라오는 친구이자 소품을 준 친구(S10 S24)','친구 B · 6학년, 손잡고 끄는 친구(S09 S24)','어린 주인공 · 1∼2학년 대역, 주인공과 비슷한 머리·옷, 노란 모자(S03 S04 S21)','어린 친구 A · 1∼2학년 대역, 책 얼굴·선물 장면(S06 S21)','5학년 2∼3명 · 모자 받는 후배와 교실 들어오는 후배(S28 S29), 방송부원이면 편해요','담임선생님 · 선택(S19)','친구들 3∼4명 · 복도·체육관(S07 S12)','반별 후배 · 응원 팻말(S25, 제안)','6학년 전체 · 운동장 달리기(S26), 졸업식 연습 때 함께'];
+const BC_PROPS=['어릴 적 모자(노란 모자처럼 눈에 띄는 것, 실제 소장품이면 최고)','보드게임 · 디벗 · 어릴 적 그림 · 인화한 사진','‘졸업’이라 쓴 이사 박스 + 굵은 매직','작은 소품: 블록 피규어나 키링(제안)','전신거울 · 그림책','미스트 필터 40.5mm(블랙 / 화이트) 또는 편집 글로우','삼각대 · 짐벌이나 슈팅그립 · 셀카봉/모노포드','블루투스 스피커 · 촬영 현장에서 노래를 틀어 동작을 박자에 맞추기','바닥 테이프 · 손팻말','출연 학생 초상권 동의서'];
+
+/* ===================== 6학년 영상: 그림 ===================== */
+const CC=['#ff7a59','#f5c542','#6fbf73','#5b9bd5','#a77bd6'];
+const CN=['6-1','6-2','6-3','6-4','6-5'];
+function megaphone(x,y,s,r){return tr(x,y,`<polygon points="0,-16 86,-46 86,46 0,16" fill="#f5c542"/><polygon points="0,-16 86,-46 86,-30 0,-6" fill="#ffd96b"/>${R(-26,-16,28,32,'#e0a92b',5)}${El(86,0,12,46,'#fff3c4')}${R(-14,14,12,30,'#e0a92b',4)}`,s,r)}
+function crowd(cx,y,cols,rows,s,colors,o={}){
+  let out='';
+  for(let r=rows-1;r>=0;r--){
+    const sc=s*(1-r*0.07),yy=y-r*58*s,n=cols-(r%2);
+    for(let i=0;i<n;i++){
+      const x=cx+(i-(n-1)/2)*74*s;const k=i+r*7;
+      const j=o.jump?o.jump(k):0;
+      out+=person({x,y:yy-j,s:sc,kid:true,shirt:colors[k%colors.length],arms:typeof o.arms==='function'?o.arms(k):(o.arms||'down'),mouth:o.mouth||'smile',pig:k%3===1,view:o.view||'front',walk:o.walk!=null?o.walk+k:null,blush:!!o.blush});
+    }
+  }
+  return out;
+}
+function classMix(k){return [CC[k],P.shirt,P.fa,CC[k],P.fb,P.fc,P.kid]}
+function classRoom(k,o={}){
+  let s=R(0,0,W,H,'#efe6d6')+R(0,640,W,260,P.floor)+L(0,640,W,640,'#a88660',4);
+  s+=R(330,90,940,330,'#8b6b4a',10)+R(344,104,912,302,P.board,6);
+  s+=T(800,o.small?230:300,CN[k],o.small?90:150,'#f4f0e6','',"Gowun Batang, serif");
+  if(o.sub) s+=T(800,360,o.sub,40,'#f5c542','',"Gowun Batang, serif");
+  s+=R(40,120,220,280,'#d9ebf5',6)+R(1340,120,220,280,'#d9ebf5',6);
+  s+=R(0,0,W,18,CC[k]);
+  return s;
+}
+function topKid(x,y,c,s=1,hair=P.hair){return El(x,y+6*s,26*s,16*s,c)+Ci(x,y-4*s,14*s,hair)}
+function flag(x,y,c,label,wave){return R(x-3,y-150,6,150,'#5b4a3a')+`<path d="M${x+3} ${y-150} q60 ${-12+wave*14} 120 0 l0 70 q-60 ${12-wave*14} -120 0z" fill="${c}"/>`+T(x+62,y-105,label,26,'#fff')}
+
+const GD={};
+GD.g01=t=>{
+  let s=sky()+R(0,0,W,H,'url(#gDusk)',0,`opacity="${f((1-ez(t))*90)/100}"`)+sun(1260,lerp(640,230,ez(t)),280);
+  s+=school(220,660,1160,330)+R(0,660,W,240,P.ground)+tree(110,680,1)+tree(1490,680,1.05);
+  for(let i=0;i<9;i++){const x=((i*190+t*120)%1800)-100;s+=R(x,790,90,8,'#efe2c9',3)}
+  return cam(s,{y:lerp(170,0,ez(t)),z:lerp(1.18,1,ez(t))});
+};
+GD.g02=t=>{
+  let s=R(0,0,3400,H,'#e9e1d2')+R(0,790,3400,110,'#bfa98a')+R(0,60,3400,14,'#d8ccb6');
+  for(let i=0;i<5;i++){
+    const x=260+i*640,op=ez(seg(t,0.06+i*0.17,0.16+i*0.17));
+    s+=R(x-20,170,440,630,'#8b6b4f',6)+R(x,190,400,610,'#fff6dc');
+    if(op>0)s+=`<g opacity="${f(op*100)/100}">${crowd(x+200,800,4,2,1.25,classMix(i),{arms:'up',mouth:'big',jump:k=>Math.abs(Math.sin(t*30+k))*18})}</g>`;
+    s+=`<g transform="translate(${f(op*380)} 0)">${R(x,190,400,610,'#c9b296',4,'stroke="#a8916f" stroke-width="8"')}${R(x+70,250,260,190,'#d9ebf5',4)}${R(x+340,470,20,80,'#6a5440',5)}</g>`;
+    s+=R(x+90,96,220,64,CC[i],10)+T(x+200,142,CN[i],40,'#fff');
+  }
+  return cam(s,{x:lerp(-340,2240,t)});
+};
+GD.g03=t=>{
+  const a=ez(seg(t,0.05,0.5)),b=ez(seg(t,0.5,0.85));
+  let s=R(0,0,W,H,'#8b6b4a')+R(60,60,W-120,H-120,P.board,8);
+  for(let i=0;i<30;i++)s+=Ci((i*373)%1500+50,(i*211)%760+70,2,'#ffffff','opacity=".08"');
+  s+=T(800,440,'그대에게',200,'#f4f0e6','',"Gowun Batang, serif")+R(lerp(330,1290,a),240,1000,250,P.board);
+  s+=T(800,600,'2026학년도 일신초등학교 6학년',54,'#f5c542','',"Gowun Batang, serif")+R(lerp(360,1240,b),545,940,80,P.board);
+  if(t<0.9){const hx=a<1?lerp(330,1290,a):lerp(360,1240,b),hy=a<1?420:600;s+=hand(hx+40,hy+70,1.2,-25,'#3f4a5e')}
+  return cam(s,{z:lerp(1.06,1,t)});
+};
+GD.g04=t=>{
+  const k=Math.min(4,Math.floor(t*5)),p=(t*5)%1;
+  let s=classRoom(k,{small:true});
+  s+=crowd(800,1010,8,3,2.0,classMix(k),{arms:'up',mouth:'big',jump:i=>Math.abs(Math.sin(p*Math.PI*1.2+i*0.4))*70,blush:true});
+  s+=R(40,40,220,90,CC[k],18)+T(150,104,CN[k],56,'#fff');
+  return cam(s,{z:1+p*0.08})+R(0,0,W,H,'#fff',0,`opacity="${f(Math.max(0,1-p*7)*80)/100}"`);
+};
+GD.g05=t=>{
+  const w=ez(seg(t,0.12,0.55));const xs=lerp(1600,800,w);
+  let L1=R(0,0,W,H,'#e8dcc4')+R(0,600,W,300,'#c9b089')+R(300,120,1000,300,'#efe4cf')+crowd(800,900,5,1,2.2,[P.kid,P.fa,P.fb,P.fc,P.shirt],{arms:'wave',mouth:'big'});
+  L1+=R(0,0,W,H,'#c7a26a',0,'opacity=".22"')+R(60,50,300,70,'#ffffffcc',10)+T(210,100,'2021 · 1학년',34,'#7a5a2e');
+  let R1=R(0,0,W,H,'#e9e1d2')+R(0,600,W,300,P.ground)+R(300,120,1000,300,'#efe4cf')+crowd(800,900,5,1,2.9,classMix(2),{arms:'wave',mouth:'big'});
+  R1+=R(1240,50,300,70,'#ffffffcc',10)+T(1390,100,'2026 · 6학년',34,'#2b2f3a');
+  return L1+`<svg x="${f(xs)}" y="0" width="${f(W-xs)}" height="${H}" viewBox="${f(xs)} 0 ${f(W-xs)} ${H}" preserveAspectRatio="none">${R1}</svg>`+R(xs-4,0,8,H,'#fff');
+};
+GD.g06=t=>{
+  let s=R(0,0,W,H,'#c79b6b');for(let i=0;i<10;i++)s+=L(0,i*95,W,i*95+20,'#b98c5c',3);
+  for(let i=0;i<9;i++){const st=i*0.09,p=ez(seg(t,st,st+0.25));if(p<=0)continue;const x=160+(i*173)%1250,y=lerp(-500,90+(i*97)%420,p),r=lerp(-40,((i*37)%30)-15,p);s+=polaroid(x,y,240,r,photoKids())}
+  return cam(s,{z:lerp(1.08,1,t)});
+};
+function relay(k){return t=>{
+  let s=classRoom(k,{sub:'우리 반 구호!'});
+  const inP=ez(seg(t,0,0.18)),outP=ez(seg(t,0.82,1));
+  const beat=Math.abs(Math.sin(t*Math.PI*10));
+  s+=crowd(820,1040,7,2,2.1,classMix(k),{arms:i=>beat>0.5&&i%2?'up':'wave',mouth:'big',jump:i=>(i%2?beat:1-beat)*30});
+  const rx=420;
+  s+=person({x:rx,y:1000,s:3.2,kid:true,shirt:CC[k],arms:'reachR',mouth:'big',view:'right',blush:true});
+  let mx,my,mr;
+  if(t<0.18){mx=lerp(-200,rx+250,inP);my=lerp(420,540,inP);mr=lerp(-40,-20,inP)}
+  else if(t<0.82){mx=rx+250;my=540;mr=-20-beat*10}
+  else{mx=lerp(rx+250,1900,outP);my=lerp(540,420,outP);mr=lerp(-20,10,outP)}
+  s+=megaphone(mx,my,1.6,mr);
+  if(t>0.2&&t<0.8){s+=`<path d="M${f(mx+150)} ${f(my-60)} q${60+beat*20} -40 ${110+beat*30} -10 M${f(mx+150)} ${f(my)} q${70+beat*20} 0 ${130+beat*30} 10 M${f(mx+150)} ${f(my+60)} q${60+beat*20} 40 ${110+beat*30} 10" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/>`}
+  return cam(s,{z:1.02+0.03*Math.sin(t*Math.PI)});
+}}
+GD.parade=t=>{
+  let s=R(0,0,W,H,P.ground);
+  for(let i=0;i<6;i++)s+=`<ellipse cx="800" cy="470" rx="${640-i*34}" ry="${330-i*24}" fill="none" stroke="#efe2c9" stroke-width="6" opacity=".7"/>`;
+  s+=R(0,0,W,70,'#efe4cf')+R(0,0,W,20,'#b9634e');
+  for(let k=0;k<5;k++){
+    const p=seg(t,k*0.13,k*0.13+0.55);if(p<=0)continue;
+    const ang=Math.PI*(1.05-p*0.95),cx=800+Math.cos(ang)*600,cy=470+Math.sin(ang)*300;
+    const dir=ang-Math.PI/2;
+    for(let r=0;r<3;r++)for(let c=0;c<4;c++){const bx=cx-Math.cos(ang+0.0)*0-(r+1)*48*Math.cos(dir)+(c-1.5)*40*Math.sin(dir),by=cy-(r+1)*48*Math.sin(dir)-(c-1.5)*40*Math.cos(dir);s+=topKid(bx,by,c%2?CC[k]:'#ffffff',1)}
+    s+=R(cx-40,cy-20,80,40,CC[k],6)+T(cx,cy+12,CN[k],24,'#fff');
+  }
+  return cam(s,{z:lerp(1.12,1,t)});
+};
+GD.cheer=t=>{
+  let s=playground(400,{sun:[800,260,360]});
+  const b=Math.abs(Math.sin(t*Math.PI*12));
+  for(let k=0;k<5;k++){const cx=200+k*300;s+=flag(cx-60,740,CC[k],CN[k],Math.sin(t*20+k));s+=crowd(cx+20,880,3,2,1.15,classMix(k),{arms:i=>(i+k)%2?(b>0.5?'up':'wave'):(b>0.5?'wave':'up'),mouth:'big',jump:i=>((i+k)%2?b:1-b)*20})}
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+const MSG=['1년 동안 고마웠어요','최고의 담임 선생님','잊지 않을게요','사랑해요, 선생님','감사합니다!'];
+function surprise(k){return t=>{
+  let s=classRoom(k,{small:true});
+  s+=R(1180,150,330,520,'#8b6b4f',6);
+  const op=ez(seg(t,0.15,0.35));
+  s+=R(1195,165,300,505,'#fff3d6');
+  if(op>0)s+=person({x:1340,y:690,s:2.6,shirt:['#9a7bb0','#5f8f7a','#c0715b','#5b7fb8','#b08f3f'][k],pants:'#4a4a5a',hair:'#3b2c26',arms:t>0.45?'face':'down',mouth:t>0.45?'o':'smile',view:'front'});
+  s+=`<g transform="translate(${f(-op*300)} 0)">${R(1195,165,300,505,'#c9b296',4,'stroke="#a8916f" stroke-width="8"')}</g>`;
+  const up=ez(seg(t,0.35,0.5));
+  s+=crowd(620,1060,6,2,2.2,classMix(k),{arms:up>0.5?'sign':'down',mouth:'big'});
+  if(up>0)s+=tr(620,lerp(980,700,up),`${R(-300,-80,600,150,'#fffdf6',12,'stroke="#e0d6c4" stroke-width="4"')}${T(0,20,MSG[k],48,'#c2452f','',"Gowun Batang, serif")}`,1,Math.sin(k)*3);
+  if(t>0.45){for(let i=0;i<40;i++){const x=(i*137)%W,y=((i*89)%300)+(t-0.45)*900*(0.6+(i%5)*0.15)-200;s+=R(x,y,14,8,CC[i%5],2,`transform="rotate(${(i*47)%180} ${x} ${f(y)})"`)}}
+  return cam(s,{z:lerp(1,1.05,t)});
+}}
+GD.planes=t=>{
+  let s=sky()+school(180,760,1240,520)+R(0,760,W,140,P.ground);
+  for(let i=0;i<16;i++){
+    const st=(i%8)*0.06+(i>7?0.12:0),p=seg(t,st,st+0.55);if(p<=0)continue;
+    const wx=260+(i%8)*150,wy=360+(i>7?150:0);
+    const x=wx+p*900+Math.sin(p*6+i)*30,y=wy-p*420+Math.sin(p*9+i)*25;
+    s+=tr(x,y,`<polygon points="0,0 70,14 0,28 14,14" fill="#ffffff" stroke="#c9d3dc" stroke-width="2"/>`,1.4,-20+Math.sin(p*8+i)*10);
+  }
+  return cam(s,{z:lerp(1.05,1,t),y:lerp(30,-20,t)});
+};
+function sixPts(){const pts=[];for(let i=0;i<30;i++){const a=i/30*Math.PI*2;pts.push([800+Math.cos(a)*170,560+Math.sin(a)*150])}for(let i=0;i<16;i++){const u=i/15;pts.push([lerp(630,930,u)+Math.sin(u*Math.PI)*-40,lerp(560,150,u)-Math.sin(u*Math.PI)*90+60*u])}return pts}
+const SIX=sixPts();
+GD.six=t=>{
+  let s=R(0,0,W,H,P.ground);for(let i=0;i<5;i++)s+=L(0,i*220+60,W,i*220+60,'#efe2c9',4,'opacity=".6"');
+  const p=ez(seg(t,0.05,0.6));
+  SIX.forEach((q,i)=>{const sx=(i*271)%1500+50,sy=(i*167)%800+50;s+=topKid(lerp(sx,q[0],p),lerp(sy,q[1],p),CC[i%5],1.15)});
+  return cam(s,{z:lerp(1.35,0.95,ez(t))});
+};
+GD.classPhotos=t=>{
+  const k=Math.min(4,Math.floor(t*5)),p=(t*5)%1,fz=p>0.25;
+  let s=classRoom(k,{small:true})+crowd(800,1000,7,3,1.9,classMix(k),{arms:i=>i%3===0?'wave':'down',mouth:'big'});
+  if(fz)s=`<g transform="rotate(${f(-1.5+k)} 800 450) scale(.9) translate(89 50)">${R(-30,-30,W+60,H+60,'#ffffff')}${s}</g>`;
+  return R(0,0,W,H,'#20242c')+s+R(0,0,W,H,'#fff',0,`opacity="${f(Math.max(0,1-Math.abs(p-0.22)*14)*100)/100}"`);
+};
+GD.gradePhoto=t=>{
+  let s=sky()+school(180,620,1240,320)+R(0,620,W,280,P.ground)+R(240,560,1120,60,'#d8ccb6')+R(200,620,1200,40,'#c9bba3');
+  s+=crowd(800,860,13,4,1.35,[CC[0],CC[1],CC[2],CC[3],CC[4],P.shirt,P.fa],{arms:i=>i%5===0?'up':'down',mouth:'big'});
+  ['#9a7bb0','#5f8f7a','#c0715b','#5b7fb8','#b08f3f'].forEach((c,i)=>{s+=person({x:i<3?110+i*0:1490,y:870-(i%3)*10,s:1.9,shirt:c,pants:'#4a4a5a',mouth:'smile'})});
+  const fz=t>0.32;
+  let out=fz?`<g transform="rotate(-1 800 450) scale(.92) translate(70 36)">${R(-30,-30,W+60,H+90,'#fffdf6')}${s}${T(800,H+45,'2026학년도 일신초등학교 6학년',40,'#2b2f3a','',"Gowun Batang, serif")}</g>`:s;
+  return R(0,0,W,H,'#20242c')+cam(out,{z:fz?lerp(1,1.05,seg(t,0.32,1)):1})+R(0,0,W,H,'#fff',0,`opacity="${f(Math.max(0,1-Math.abs(t-0.3)*20)*100)/100}"`);
+};
+GD.gate=t=>{
+  let s=sky('gDusk')+sun(800,360,420)+R(0,620,W,280,'#d9bf98');
+  s+=R(300,250,120,420,'#8d8f96',6)+R(1180,250,120,420,'#8d8f96',6)+R(280,230,160,40,'#6e7178',6)+R(1160,230,160,40,'#6e7178',6);
+  s+=R(420,300,760,14,'#6e7178',4)+T(800,286,'졸업을 축하합니다',40,'#fff8e6','',"Gowun Batang, serif");
+  for(let i=0;i<12;i++){const d=(t*0.9+i*0.05)%1,x=380+(i*97)%840,y=lerp(980,700,d),sc=lerp(2.4,0.9,d);s+=person({x:lerp(x,800,d*0.4),y,s:sc,kid:true,shirt:CC[i%5],view:'back',walk:t*40+i,arms:i%3===0&&d>0.4?'up':'down',pig:i%3===1})}
+  return cam(s,{y:Math.sin(t*30)*4});
+};
+GD.credits=t=>{
+  let s=R(0,0,W,H,'#11141a');
+  for(let i=0;i<34;i++){const x=(i*397)%W,y=(i*211)%H;s+=Ci(x,y-t*60*(1+i%3),6+(i*13)%24,CC[i%5],`opacity="${f((0.08+(i%5)*0.03)*100)/100}"`)}
+  const lines=[['그대에게',72,'#fffaf0'],['2026학년도 일신초등학교 6학년',36,'#f5c542'],['',30,''],['6학년 1반 · 담임 ○○○ 선생님',34,'#ebe8e2'],['6학년 2반 · 담임 ○○○ 선생님',34,'#ebe8e2'],['6학년 3반 · 담임 ○○○ 선생님',34,'#ebe8e2'],['6학년 4반 · 담임 ○○○ 선생님',34,'#ebe8e2'],['6학년 5반 · 담임 ○○○ 선생님',34,'#ebe8e2'],['',30,''],['촬영·편집 IBS 일신방송부',30,'#9ba2ae'],['',30,''],['졸업을 축하합니다',64,'#fffaf0']];
+  const y0=lerp(980,-120,t);
+  lines.forEach((l,i)=>{if(l[0])s+=T(800,y0+i*92,l[0],l[1],l[2],'',i===0||i===11?"Gowun Batang, serif":"IBM Plex Sans KR, sans-serif")});
+  return s;
+};
+
+/* ===================== 6학년 영상: 데이터 ===================== */
+const G6_PARTS={
+ 1:{name:'오프닝',sub:'팡파르와 함께 6학년이 깨어나요',scenes:'전주 · 보컬 도입',hex:'#ff9f6e',desc:'유명한 전주 팡파르에 맞춰 학교의 아침이 밝고, 6학년 교실 문 다섯 개가 마디마다 하나씩 열려요. 보컬이 시작되는 짧은 도입부에서는 다섯 반이 한 마디씩 함성을 질러요.'},
+ 2:{name:'그때와 지금',sub:'2021년의 1학년, 2026년의 6학년',scenes:'1절 앞부분',hex:'#f0cf8a',desc:'1학년 때 찍은 사진을 같은 장소, 같은 포즈로 다시 찍어 나란히 보여 줘요. 6년 동안의 행사 사진이 책상 위로 쏟아져요.'},
+ 3:{name:'릴레이 ① 우리 반',sub:'노란 메가폰이 1반에서 5반까지',scenes:'1절 뒷부분',hex:'#8fb3d9',desc:'노란 메가폰이 바통이에요. 메가폰을 받은 반이 반 구호를 외치고, 화면 오른쪽으로 넘기면 다음 반이 왼쪽에서 받아요. 다섯 반이 같은 길이로 나와요.'},
+ 4:{name:'입장식',sub:'반 깃발을 들고 운동장으로',scenes:'간주 1',hex:'#9ccf9a',desc:'운동회 입장식처럼 반 깃발을 앞세워 1반부터 5반까지 운동장 트랙으로 들어와요. 이어서 다 같이 응원 동작.'},
+ 5:{name:'릴레이 ② 선생님께',sub:'문을 연 담임 선생님께 깜짝 인사',scenes:'2절',hex:'#c9a6e8',desc:'담임 선생님이 교실 문을 열면, 반 전체가 선생님께 하고 싶은 말을 적은 스케치북을 들어요. 반마다 같은 구성, 같은 길이예요.'},
+ 6:{name:'하나 된 6학년',sub:'종이비행기와 숫자 6',scenes:'간주 2',hex:'#7fd1c7',desc:'꿈을 적은 종이비행기를 다 함께 날리고, 운동장에 사람으로 커다란 숫자 6을 만들어 위에서 내려다봐요.'},
+ 7:{name:'엔딩',sub:'찰칵, 그리고 교문 밖으로',scenes:'엔딩 · 아웃트로',hex:'#f2a5c0',desc:'반별 단체 사진이 마디마다 찰칵 멈추고, 학년 전체 사진으로 모여요. 교문 밖으로 뛰어나간 뒤 크레딧.'}};
+const G6_SECS=[
+ {id:'intro',name:'전주',part:1,st:0},{id:'vox',name:'보컬 도입',part:1,st:37.5},
+ {id:'vA',name:'1절 앞',part:2,st:44.5},{id:'vB1',name:'1절 뒤',part:3,st:66.5},
+ {id:'int1',name:'간주 1',part:4,st:107},{id:'vB2',name:'2절',part:5,st:133},
+ {id:'int2',name:'간주 2',part:6,st:186},{id:'end',name:'엔딩',part:7,st:207.5},{id:'outro',name:'아웃트로',part:7,st:231}];
+const G6_TECH={1:'마디 컷(한 반 = 한 마디)',2:'메가폰 바통 매치 컷',3:'그때 vs 지금 재현',4:'하이앵글 대형',5:'선생님 깜짝 등장',6:'종이비행기 날리기',7:'플래시 프리즈',8:'칠판 타이틀·크레딧'};
+const G6_SH=[
+ {id:'G01',sec:'intro',w:1.3,scene:'오프닝',title:'학교의 아침',cap:'팡파르와 함께 밝아 오는 학교',place:'운동장 끝 · 본관 정면',size:'익스트림 롱',move:'고정 타임랩스 → 아래에서 위로 틸트',act:'사람 없음. 해가 뜨며 학교가 밝아짐',tip:'졸업식 1∼2주 전 이른 아침에 삼각대로 타임랩스. 팡파르 첫 소리에 화면이 밝아지게 편집.',tech:[],mist:'none',tr:'black',cls:null,d:GD.g01},
+ {id:'G02',sec:'intro',w:1.2,scene:'오프닝',title:'다섯 교실 문',cap:'마디마다 6학년 교실 문이 하나씩 열림',place:'6학년 교실 복도',size:'미디엄 롱 · 측면 트래킹',move:'복도를 따라 옆으로 이동(트럭)',act:'문이 열리면 반 학생 2∼3명이 손을 번쩍',tip:'문 하나가 한 마디에 열리게, 촬영할 때 노래를 틀고 신호를 줘요.',tech:[1],mist:'none',tr:'cut',cls:'all',d:GD.g02},
+ {id:'G03',sec:'intro',w:1,scene:'오프닝',title:'칠판 타이틀',cap:'칠판에 분필로 쓰는 제목',place:'6학년 교실 칠판',size:'인서트',move:'고정, 아주 느린 줌아웃',act:'손이 분필로 제목과 학년을 씀',tip:'실제로 쓰고 거꾸로 지우는 장면을 역재생하면 글씨가 깔끔하게 나타나요.',tech:[8],mist:'none',tr:'flash',cls:null,d:GD.g03},
+ {id:'G04',sec:'vox',w:1,scene:'오프닝',title:'다섯 반의 함성',cap:'한 마디에 한 반씩, 교실에서 함성 점프',place:'각 반 교실',size:'와이드 · 정면',move:'고정, 컷마다 살짝 줌인',act:'반 전원이 카메라를 향해 함성과 함께 점프',tip:'반마다 2∼3초씩 넉넉히 찍고, 편집에서 한 마디(약 1.5초)씩 잘라 붙여요.',tech:[1],mist:'none',tr:'cut',cls:'all',d:GD.g04},
+ {id:'G05',sec:'vA',w:1.2,scene:'그때와 지금',title:'그때 vs 지금',cap:'1학년 사진과 같은 자리, 같은 포즈',place:'1학년 사진 속 장소',size:'풀샷 · 같은 구도',move:'고정, 와이프로 화면 분할',act:'반별 대표 2∼3명이 1학년 때 사진 속 포즈를 그대로',tip:'1학년 사진을 인쇄해 가서 렌즈 높이와 거리를 맞춰요. 키가 큰 만큼 카메라를 조금 뒤로.',tech:[3],mist:'white',tr:'flash',cls:'all',d:GD.g05},
+ {id:'G06',sec:'vA',w:1,scene:'그때와 지금',title:'쏟아지는 6년',cap:'6년간의 행사 사진이 책상 위로',place:'책상 위',size:'탑뷰 인서트',move:'고정',act:'사진을 위에서 한 장씩 떨어뜨림',tip:'사진은 학교 행사 사진을 인화해서. 떨어지는 소리를 박에 맞추면 리듬이 살아요.',tech:[],mist:'white',tr:'fade',cls:null,d:GD.g06},
+ ...[0,1,2,3,4].map(k=>({id:'G'+String(7+k).padStart(2,'0'),sec:'vB1',w:1,scene:'릴레이 ①',title:`${CN[k]} 우리 반 구호`,cap:`메가폰을 받은 ${CN[k]}가 반 구호를 외침`,place:`${CN[k]} 교실`,size:'와이드 · 정면',move:'고정, 살짝 푸시인',act:'왼쪽에서 메가폰을 받아 반 구호를 외치고 오른쪽으로 넘김. 반 전체가 박자에 맞춰 손을 흔듦',tip:k===0?'메가폰이 나가는 방향(오른쪽)과 들어오는 방향(왼쪽)을 다섯 반 모두 똑같이 맞춰야 이어져 보여요.':'앞 반과 같은 높이·같은 방향으로 메가폰을 받아요. 반 구호는 반에서 직접 정해요.',tech:[2],mist:'none',tr:'cut',cls:k,d:relay(k)})),
+ {id:'G12',sec:'int1',w:1.4,scene:'입장식',title:'반 깃발 입장',cap:'1반부터 5반까지 깃발을 앞세워 운동장 입장',place:'운동장 트랙 · 본관 2층에서 촬영',size:'하이앵글 와이드',move:'고정, 아주 느린 줌아웃',act:'반 깃발을 든 학생이 앞장서고 반 전체가 따라 걸음',tip:'반 사이 간격을 일정하게(한 반이 지나가는 데 약 4∼5초). 창문 밖으로 몸을 내밀지 않게 삼각대를 창가에 고정.',tech:[4],mist:'none',tr:'flash',cls:'all',d:GD.parade},
+ {id:'G13',sec:'int1',w:1,scene:'입장식',title:'다 함께 응원',cap:'반 깃발 아래 다 함께 응원 동작',place:'운동장',size:'와이드 · 정면',move:'고정 → 느린 푸시인',act:'반별로 모여 박자에 맞춰 팔을 번갈아 올림',tip:'응원 동작은 간단하게 2가지만. 앞 반과 뒤 반이 엇갈리게 하면 화면이 물결쳐요.',tech:[],mist:'none',tr:'cut',cls:'all',d:GD.cheer},
+ ...[0,1,2,3,4].map(k=>({id:'G'+String(14+k),sec:'vB2',w:1,scene:'릴레이 ②',title:`${CN[k]} 선생님께`,cap:`${CN[k]} 담임 선생님이 문을 열면 깜짝 인사`,place:`${CN[k]} 교실`,size:'와이드 · 정면',move:'고정',act:'선생님이 문을 여는 순간 반 전체가 스케치북을 들고 인사, 색종이 꽃가루',tip:'선생님과 미리 시간을 맞춰 두되 반 학생들의 문구는 비밀로. 스케치북 문구는 예시예요.',tech:[5],mist:'none',tr:k===0?'fade':'cut',cls:k,d:surprise(k)})),
+ {id:'G19',sec:'int2',w:1,scene:'하나 된 6학년',title:'꿈을 적은 종이비행기',cap:'꿈을 적은 종이비행기를 다 함께 날림',place:'운동장 스탠드 또는 1층 창가',size:'와이드 · 로우앵글',move:'고정',act:'카운트 후 한꺼번에 날림',tip:'날리는 쪽 아래에 사람이 없게. 다 날린 뒤 주워서 정리하는 것까지 계획에 넣어요.',tech:[6],mist:'none',tr:'flash',cls:'all',d:GD.planes},
+ {id:'G20',sec:'int2',w:1.1,scene:'하나 된 6학년',title:'사람으로 만든 6',cap:'운동장에 모여 커다란 숫자 6',place:'운동장 · 본관 3층 이상에서 촬영',size:'부감(위에서)',move:'흩어진 상태 → 모이며 줌아웃',act:'흩어져 있다가 신호에 맞춰 바닥에 그려 둔 6 모양으로 모임',tip:'운동장에 라인기나 분필로 6 모양을 미리 그려 두면 금방 모여요.',tech:[4],mist:'none',tr:'cut',cls:'all',d:GD.six},
+ {id:'G21',sec:'end',w:1,scene:'엔딩',title:'반별 단체 사진 찰칵',cap:'한 마디에 한 반씩 찰칵, 사진으로 멈춤',place:'각 반 교실',size:'와이드 · 정면',move:'고정',act:'반 전체가 포즈 → 셔터 순간 정지',tip:'편집에서 셔터음 + 흰 화면 1∼2프레임 + 정지 화면. 반마다 한 마디씩.',tech:[1,7],mist:'none',tr:'cut',cls:'all',d:GD.classPhotos},
+ {id:'G22',sec:'end',w:1,scene:'엔딩',title:'학년 단체 사진',cap:'6학년 전체와 담임 선생님들이 한 장에',place:'본관 앞 계단',size:'와이드',move:'고정',act:'다 함께 포즈 → 찰칵 → 사진으로 멈춤',tip:'키 순서로 4줄. 담임 선생님들은 양옆에. 정지 화면에 학년 글씨를 넣어요.',tech:[7],mist:'none',tr:'flash',cls:'all',d:GD.gradePhoto},
+ {id:'G23',sec:'end',w:.8,scene:'엔딩',title:'교문 밖으로',cap:'교문을 지나 뛰어나가는 6학년',place:'교문',size:'와이드 · 뒷모습',move:'뒤따라 걷기',act:'다 함께 교문 밖 해 쪽으로 뛰어나감',tip:'해 질 녘 역광이면 실루엣이 예뻐요. 교문 밖 차량 통행을 꼭 확인.',tech:[],mist:'none',tr:'cut',cls:'all',d:GD.gate},
+ {id:'G24',sec:'outro',w:1,scene:'엔딩',title:'크레딧',cap:'반별 담임 선생님과 만든 사람들',place:'—',size:'타이틀',move:'아래에서 위로 스크롤',act:'담임 선생님 이름은 자리만 잡아 뒀어요',tip:'학생 이름까지 넣을지는 학교 방침에 따라 정해요.',tech:[8],mist:'none',tr:'fade',cls:null,d:GD.credits}
+];
+const G6_TECHDOC=[
+ {n:1,shots:'G02 · G04 · G21',how:'158 BPM, 4/4박자라 한 마디가 약 1.52초예요(계산값). 함성과 반별 단체 사진은 반마다 정확히 한 마디씩 써요. 촬영은 반마다 2∼3초씩 넉넉히 찍어 두세요.',edit:'마디 첫 박에 컷. 위 미리보기의 ‘컷 맞춤’이 마디에 맞춰 주니 그 시간을 그대로 따라 자르면 돼요.'},
+ {n:2,shots:'G07∼G11',how:'메가폰이 화면 오른쪽으로 나가면, 다음 반 컷은 화면 왼쪽에서 메가폰이 들어오게 찍어요. 다섯 반 모두 같은 높이, 같은 방향, 같은 속도로. 던지지 말고 화면 밖 친구에게 건네요.',edit:'메가폰이 화면 가장자리를 지나는 프레임에서 컷하면, 반이 바뀌어도 한 번에 날아간 것처럼 이어져요.'},
+ {n:3,shots:'G05',how:'2021년 1학년 때 사진을 인쇄해 가서 같은 장소, 같은 포즈, 같은 렌즈 높이로 다시 찍어요.',edit:'왼쪽에 옛 사진, 오른쪽에 지금 장면을 두고 가운데 선이 밀고 들어오는 와이프.'},
+ {n:4,shots:'G12 · G20',how:'본관 2∼3층 창가에 삼각대를 세우고 운동장을 내려다봐요. 창문 밖으로 몸을 내밀지 않아요. 숫자 6은 운동장에 미리 선을 그려 두세요.',edit:'흩어진 상태에서 모이는 장면은 2배속으로 빠르게.'},
+ {n:5,shots:'G14∼G18',how:'담임 선생님과 촬영 시간만 미리 맞추고, 학생들이 준비한 문구는 비밀로. 선생님이 문을 여는 순간을 놓치지 않게 녹화를 먼저 켜 둬요.',edit:'문이 열리는 순간을 마디 첫 박에. 반마다 같은 길이로 잘라요.'},
+ {n:6,shots:'G19',how:'꿈을 적은 종이로 비행기를 접어, 카운트에 맞춰 한꺼번에 날려요. 날리는 쪽 아래에 사람이 없게.',edit:'날리는 순간 슬로모션, 비행기가 화면을 채우면 다시 원래 속도로.'},
+ {n:7,shots:'G21 · G22',how:'포즈를 잡고 2초 정도 가만히 있게 해요.',edit:'셔터음 효과음 + 흰 화면 1∼2프레임 + 정지 화면(프리즈) + 사진 테두리.'},
+ {n:8,shots:'G03 · G24',how:'칠판에 분필로 쓰는 장면은 위에서 인서트로. 쓰고 지우는 장면을 거꾸로 재생하면 글씨가 깔끔하게 나타나요.',edit:'크레딧은 반별 담임 선생님 이름과 만든 사람들. 학생 이름 노출은 학교 방침에 따라.'}
+];
+const G6_PLAN=[
+ ['각 반 교실 (반마다 40분)','G04 G07∼G11 G14∼G18 G21','수업 시간 중 협의','반 전원, 담임 선생님(G14∼G18)','노란 메가폰, 반 구호, 스케치북, 색종이 꽃가루'],
+ ['운동장 (학년 전체 1시간)','G12 G13 G20 G22 G23','오후 늦게(역광)','6학년 전체, 담임 선생님 5분','반 깃발 5개, 라인기·분필(숫자 6), 2∼3층 촬영 자리'],
+ ['운동장 스탠드·1층 창가','G19','바람이 약한 날','6학년 전체','종이비행기 종이, 정리용 봉투'],
+ ['6학년 교실 복도','G02','쉬는 시간','반별 2∼3명','반 이름표'],
+ ['1학년 사진 속 장소','G05','사진과 비슷한 시간대','반별 대표 2∼3명','1학년 사진 인쇄본'],
+ ['방송부 단독','G01 G03 G06 G24','이른 아침(G01)','IBS 일신방송부','삼각대, 분필, 행사 사진 인화']
+];
+const G6_CAST=['6학년 1∼5반 전원 · 반마다 40분 + 학년 전체 1시간','담임 선생님 5분 · 깜짝 등장(G14∼G18), 학년 단체 사진(G22)','반별 메가폰 대표 1명 · G07∼G11','반별 사진 재현 대표 2∼3명 · G05','IBS 일신방송부 · 촬영·편집, 단독 컷(G01 G03 G06 G24)'];
+const G6_PROPS=['노란 메가폰 1개 · 바통 역할','반 깃발 5개 · 반 색깔로','스케치북 · 선생님께 한마디','색종이 꽃가루','1학년 때 사진 인쇄본(반별)','종이비행기용 종이 · 꿈 적기','칠판 · 분필','삼각대 · 짐벌이나 슈팅그립','블루투스 스피커 · 현장에서 노래 틀기','출연 학생 초상권 동의서'];
+
+/* ===================== 프로젝트 ===================== */
+const PROJ={
+ bc:{id:'bc',hash:'broadcast',PARTS:BC_PARTS,SECS:BC_SECS,TECH:BC_TECH,SH:BC_SH,TECHDOC:BC_TECHDOC,PLAN:BC_PLAN,CAST:BC_CAST,PROPS:BC_PROPS,
+  bpm:147,meter:3,total:250,hideTech:7,startT:5.5,koWhite:false,thumbT:{S17:.3,S03:.85,S04:.62,S15:.3},
+  keys:{secs:'gradConti.secs2',beat:'gradConti.beat',lyr:'gradConti.lyr',checks:'gradConti.checks'},
+  eyebrow:'IBS 일신방송부 · 졸업 축전 영상',title:'졸업 축전 영상 콘티',
+  lede:'AJR 「Don\'t Throw Out My Legos」를 배경음악으로 가정한 30컷 콘티와 미리보기예요. 컷 경계는 노래 마디(3박)에 맞춰 잘려요. 컷 그림은 구도와 움직임을 보여주는 약식 그림이고, 미스트 필터는 화면 효과로 흉내 낸 것이에요.',
+  chips:'<span class="chip">곡 길이 4:10 · 3/4박자 · 147 BPM</span><span class="chip">1마디 ≈ 1.22초 (계산값)</span><span class="chip now"><span class="dot" style="background:var(--now)"></span>현재 장면 = 블랙 미스트</span><span class="chip past"><span class="dot" style="background:var(--past)"></span>회상 장면 = 화이트 미스트</span>',
+  tempText:'구간 시간은 가사 영상 기준 추정값(±1∼2초). 음원을 불러와 확인해 주세요',
+  syncNote:'BPM 147과 3/4박자는 위키백과 값이고, 구간 시작 시간은 이 노래의 가사 영상 자막이 바뀌는 시점을 재서 넣은 추정값이에요. 음원 파일마다 앞부분 무음 길이가 달라 1∼2초 어긋날 수 있어요. 음원을 불러오면 박자를 자동으로 찾아요. ‘박자 소리’를 켜고 들으면서 맞는지 확인하고, 어긋나면 노래의 첫 박에서 ‘지금이 마디 첫 박’을 누르세요. 구간은 ‘지금 위치로’나 m:ss 입력으로 고치면 되고, 이 브라우저에 저장돼요.',
+  sbTitle:'콘티 30컷',sbNote:'그림을 누르면 그 컷부터 미리보기가 재생돼요. 구도 그림은 약식이에요. 실제 촬영은 학교 공간에 맞게 조정하세요.',
+  techTitle:'쓰고 싶은 기법 9가지, 이렇게 찍어요',techNote:'참고 영상 3개는 제가 화면을 직접 열어 본 장면을 적었어요. 프레임 몇 장으로 본 것이라 세부 동작은 원본 영상으로 한 번 더 확인해 주세요.',
+  subNote:'가사 파일 내용을 아래 칸에 한 번 붙여 넣으면, 구간 시간에 맞춰 줄마다 자동으로 배치돼요. 미리보기에서는 영어는 흰색, 한국어는 노란색으로 아래 레터박스 안에 나와요. 더 정확히 맞추려면 오른쪽 탭 싱크로 줄마다 직접 눌러 주세요. 붙여 넣은 가사는 이 브라우저에만 저장되고 페이지에는 들어가지 않아요.',
+  footer:'<div>미스트 필터: ZV-E10 II 렌즈 키트의 16-50mm 렌즈는 필터 지름 40.5mm예요(소니 사양표). 필터를 사지 않으면 편집 프로그램의 글로우·블룸 효과로 비슷하게 낼 수 있어요.</div><div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의도 함께 챙겨 주세요.</div><div>참고 자료</div><ul><li><a href="https://en.wikipedia.org/wiki/Don%27t_Throw_Out_My_Legos">Don\'t Throw Out My Legos (Wikipedia)</a> · 곡 길이·박자·템포</li><li><a href="https://www.sony.co.in/electronics/camera-lenses/selp1650">Sony E PZ 16-50mm F3.5-5.6 OSS 사양</a> · 필터 지름</li><li>참고 영상: <a href="https://www.youtube.com/shorts/25LPLPo1j7g">무빙 전환(무인도의 디바 1화)</a> · <a href="https://www.youtube.com/shorts/VMIQRv9ReKU">부감 틸트(DJI 코리아)</a> · <a href="https://www.youtube.com/shorts/Z6UpCFXNx1o">시간의 흐름(무인도의 디바 11화)</a></li></ul>',
+  autoSpans:bl=>{const TP=[8,3,3,2,4,4,3,3,2,2,4,3,3,8];if(!(bl.length===TP.length&&bl.every((g,i)=>g.length===TP[i])))return null;
+   const vEnd=total-2.5,p1e=SE('post1')+6*barLen(),cb=(SE('post1')-SE('ch1'))/2,f2=SE('fch');
+   const v2m=Math.max(SE('v2')+4,SE('pre2')-(SE('ch2')-SE('pre2'))),c2m=(SE('ch2')+SE('post2'))/2,p2m=(SE('post2')+SE('inst'))/2;
+   return [[SE('v1'),SE('ch1')],[SE('ch1'),SE('ch1')+cb],[SE('ch1')+cb,SE('post1')],[SE('post1'),p1e],[SE('v2'),v2m],[v2m,SE('ch2')],[SE('ch2'),c2m],[c2m,SE('post2')],[SE('post2'),p2m],[p2m,SE('inst')],[SE('br'),f2],[f2,f2+cb],[f2+cb,f2+2*cb],[f2+2*cb,vEnd]]},
+  acts:()=>[[SE('v1'),SE('post1')+6*barLen()],[SE('v2'),SE('inst')],[SE('br'),total-2.5]]},
+ g6:{id:'g6',hash:'grade6',PARTS:G6_PARTS,SECS:G6_SECS,TECH:G6_TECH,SH:G6_SH,TECHDOC:G6_TECHDOC,PLAN:G6_PLAN,CAST:G6_CAST,PROPS:G6_PROPS,
+  bpm:158,meter:4,total:242,hideTech:0,startT:2,koWhite:true,thumbT:{G19:.35,G01:.7,G03:.95,G04:.05,G05:.7,G21:.5,G22:.6,G12:.55,G20:.8,G06:.8},
+  keys:{secs:'gradConti.g6.secs',beat:'gradConti.g6.beat',lyr:'gradConti.g6.lyr',checks:'gradConti.g6.checks'},
+  eyebrow:'2026학년도 6학년 1∼5반 · 졸업 영상',title:'6학년 졸업 영상 콘티',
+  lede:'무한궤도(신해철) 「그대에게」를 배경음악으로 가정한 24컷 첫 시안이에요. 노래도 컨셉도 아직 정하는 중이라, 가장 잘 맞을 것 같은 컨셉 하나로 먼저 짜 봤어요. 컨셉은 ‘서로에게 보내는 응원가’예요. 노란 메가폰이 바통처럼 1반에서 5반으로 이어지고, 다섯 반이 같은 시간씩 나와요.',
+  chips:'<span class="chip">곡 길이 4:02 · 4/4박자 · 158 BPM</span><span class="chip">1마디 ≈ 1.52초 (계산값)</span><span class="chip now"><span class="dot" style="background:#ff7a59"></span>다섯 반 같은 분량</span>',
+  tempText:'구간 시간은 싱크 가사 영상 기준 추정값(±1∼2초). 음원을 불러와 확인해 주세요',
+  syncNote:'158 BPM과 4/4박자는 음원 정보 사이트(songbpm·tunebat) 값이고, 구간 시작 시간은 싱크 가사 영상에서 줄이 바뀌는 시점을 재서 넣은 추정값이에요. 음원을 불러오면 박자를 자동으로 찾아요. ‘박자 소리’를 켜고 들으면서 맞는지 확인하고, 어긋나면 노래의 첫 박에서 ‘지금이 마디 첫 박’을 누르세요. 이 브라우저에 저장돼요.',
+  sbTitle:'콘티 24컷',sbNote:'그림을 누르면 그 컷부터 미리보기가 재생돼요. 반별 컷(G07∼G11, G14∼G18)은 다섯 반이 같은 길이예요.',
+  techTitle:'기법 8가지, 이렇게 찍어요',techNote:'반마다 40분, 학년 전체 1시간만 시간을 내면 찍을 수 있게 짰어요.',
+  subNote:'가사를 아래 칸에 붙여 넣으면, 노래가 나오는 구간(보컬 도입∼1절, 2절, 엔딩)에 맞춰 줄마다 자동으로 배치돼요. 한국어 가사는 흰색으로 아래 레터박스 안에 나와요. 간주 자리에 ● ● ● 줄을 넣어 두면 그 기준으로 나눠요. 붙여 넣은 가사는 이 브라우저에만 저장돼요.',
+  footer:'<div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의와 크레딧의 학생 이름 노출 범위도 학교 방침에 따라 정해 주세요.</div><div>참고 자료</div><ul><li><a href="https://songbpm.com/@muhangwedo/geudaeege-daesang-Uawb2-0WzB">그대에게(대상) · songbpm</a> · 템포·길이·박자</li><li><a href="https://tunebat.com/Info/-/4gQ7srPJ9a7usmz0YFzZuu">그대에게(대상) · tunebat</a> · 템포·길이</li><li><a href="https://www.youtube.com/watch?v=fuN2YOQGZe4">(1988) 무한궤도 - 그대에게 [싱크가사]</a> · 구간 시간 측정</li><li><a href="https://encykorea.aks.ac.kr/Article/E0014887">한국민족문화대백과 · 대학가요제</a> · 1988년 제12회 대상곡</li></ul>',
+  autoSpans:null,
+  acts:()=>[[SE('vox'),SE('int1')],[SE('vB2'),SE('int2')],[SE('end'),SE('outro')+1.5]]}
+};
 
 /* ===================== 상태 ===================== */
-let SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));
+let PJ=PROJ.bc,PARTS,DEFAULT_SECS,TECH,SH,TECHDOC,PLAN,CAST,PROPS,METER=3,booted=false;
+let SECS=[];
 let edited=false;
-try{const raw=localStorage.getItem('gradConti.secs2');if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length===SECS.length){arr.forEach((v,i)=>{if(typeof v==='number')SECS[i].st=v});edited=true}}}catch(e){}
 let total=250, cur=0, playing=false, lastTs=null, hasAudio=false, filterMode='auto', audioFile=null;
 let BPM=147, OFFS=0, SNAP='bar', CLICK=false, actx=null, lastBeat=null;
-try{const b=JSON.parse(localStorage.getItem('gradConti.beat')||'null');if(b){if(isFinite(b.bpm))BPM=b.bpm;if(isFinite(b.off))OFFS=b.off;if(b.snap)SNAP=b.snap}}catch(e){}
-const beatLen=()=>60/BPM, barLen=()=>180/BPM;
-function saveBeat(){try{localStorage.setItem('gradConti.beat',JSON.stringify({bpm:BPM,off:OFFS,snap:SNAP}))}catch(e){}}
+const beatLen=()=>60/BPM, barLen=()=>METER*60/BPM;
+function saveBeat(){try{localStorage.setItem(PJ.keys.beat,JSON.stringify({bpm:BPM,off:OFFS,snap:SNAP}))}catch(e){}}
 function snapT(t,u){return OFFS+Math.round((t-OFFS)/u)*u}
 const audio=document.getElementById('audio');
 const $=id=>document.getElementById(id);
@@ -894,36 +1145,33 @@ function render(force){
   }
   if(i!==lastIdx){lastIdx=i;showInfo(i)}
   const m=mistOf(s,lt);const hm=$('hudMist');hm.textContent=m==='black'?'블랙 미스트':m==='white'?'화이트 미스트':'필터 없음';hm.className=m==='white'?'mist-w':m==='black'?'mist-b':'';
-  const bi=Math.floor((cur-OFFS)/beatLen()+1e-6),inBar=((bi%3)+3)%3,barNo=Math.floor(bi/3)+1;
-  $('hudBeat').textContent=(barNo>0?'마디 '+barNo:'준비')+' '+['●○○','○●○','○○●'][inBar];
-  const ci=CUES.findIndex(c=>cur>=c.a&&cur<c.b);if(ci!==lastCue){lastCue=ci;const stx=$('subText');stx.innerHTML=ci<0?'':CUES[ci].t.split('\n').map(l=>`<span class="ln ${/[가-힣]/.test(l)?'ko':'en'}">${esc(l)}</span>`).join('')}
+  const bi=Math.floor((cur-OFFS)/beatLen()+1e-6),inBar=((bi%METER)+METER)%METER,barNo=Math.floor(bi/METER)+1;
+  $('hudBeat').textContent=(barNo>0?'마디 '+barNo:'준비')+' '+Array.from({length:METER},(_,i)=>i===inBar?'●':'○').join('');
+  const ci=CUES.findIndex(c=>cur>=c.a&&cur<c.b);if(ci!==lastCue){lastCue=ci;const stx=$('subText');stx.innerHTML=ci<0?'':CUES[ci].t.split('\n').map(l=>`<span class="ln ${/[가-힣]/.test(l)&&!(PJ.koWhite&&!/[a-zA-Z]/.test(CUES[ci].t))?'ko':'en'}">${esc(l)}</span>`).join('')}
   $('timeText').textContent=fmt(cur)+' / '+fmt(total);
   const ph=$('ph');if(ph)ph.style.left=(cur/total*100)+'%';
   $('timeline').setAttribute('aria-valuenow',Math.round(cur));
 }
 let CUES=[],LYR=[],LYRMAN=false,tapIdx=-1,lastCue=-2;
-try{const o=JSON.parse(localStorage.getItem('gradConti.lyr')||'null');if(o){LYR=Array.isArray(o.cues)?o.cues:[];LYRMAN=!!o.man;setTimeout(()=>{$('lyrIn').value=o.text||''},0)}}catch(e){}
-function saveLyr(){try{localStorage.setItem('gradConti.lyr',JSON.stringify({cues:LYR,man:LYRMAN,text:$('lyrIn').value}))}catch(e){}}
+function saveLyr(){try{localStorage.setItem(PJ.keys.lyr,JSON.stringify({cues:LYR,man:LYRMAN,text:$('lyrIn').value}))}catch(e){}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function parseLyr(txt){const raw=txt.split(/\r?\n/).map(x=>x.trim());const out=[];let blk=0,act=0,open=false;
   for(let i=0;i<raw.length;i++){const l=raw[i];if(!l){if(open){blk++;open=false}continue}
     if(/^[●•·.\s]+$/.test(l)){if(open){blk++;open=false}act++;continue}
     const k=/[가-힣]/.test(l),nx=raw[i+1];if(!k&&nx&&/[가-힣]/.test(nx)){out.push({t:l+'\n'+nx,blk,act});i++}else out.push({t:l,blk,act});open=true}
   return out}
-const TPL=[8,3,3,2,4,4,3,3,2,2,4,3,3,8];
 function SE(id){return SECS.find(x=>x.id===id).est}
 function autoTime(){
   if(!LYR.length)return;
   const groups=[];LYR.forEach(c=>{(groups[c.blk]=groups[c.blk]||[]).push(c)});const bl=groups.filter(Boolean);
-  const vEnd=total-2.5,p1e=SE('post1')+6*barLen(),cb=(SE('post1')-SE('ch1'))/2,f=SE('fch');
   const place=(cues,a,b)=>{const n=cues.length,d=(b-a)/n;cues.forEach((c,i)=>{let t=a+i*d;if($('chkTapSnap').checked)t=Math.max(0,snapT(t,beatLen()));c.a=t});cues.forEach((c,i)=>{c.b=i<n-1?cues[i+1].a-0.05:b-0.1})};
-  if(bl.length===TPL.length&&bl.every((g,i)=>g.length===TPL[i])){
-    const v2m=Math.max(SE('v2')+4,SE('pre2')-(SE('ch2')-SE('pre2'))),c2m=(SE('ch2')+SE('post2'))/2,p2m=(SE('post2')+SE('inst'))/2;
-    const sp=[[SE('v1'),SE('ch1')],[SE('ch1'),SE('ch1')+cb],[SE('ch1')+cb,SE('post1')],[SE('post1'),p1e],[SE('v2'),v2m],[v2m,SE('ch2')],[SE('ch2'),c2m],[c2m,SE('post2')],[SE('post2'),p2m],[p2m,SE('inst')],[SE('br'),f],[f,f+cb],[f+cb,f+2*cb],[f+2*cb,vEnd]];
-    bl.forEach((g,i)=>place(g,sp[i][0],sp[i][1]));return 'match';
-  }
-  const acts=[[SE('v1'),p1e],[SE('v2'),SE('inst')],[SE('br'),vEnd]];
-  [0,1,2].forEach(k=>{const cs=LYR.filter(c=>Math.min(c.act,2)===k);if(cs.length)place(cs,acts[k][0],acts[k][1])});return 'even';
+  const sp=PJ.autoSpans?PJ.autoSpans(bl):null;
+  if(sp){bl.forEach((g,i)=>place(g,sp[i][0],sp[i][1]));return 'match'}
+  const acts=PJ.acts(),maxAct=LYR.reduce((m,c)=>Math.max(m,c.act),0);
+  if(maxAct>0){acts.forEach((ac,k)=>{const cs=LYR.filter(c=>Math.min(c.act,acts.length-1)===k);if(cs.length)place(cs,ac[0],ac[1])});return 'even'}
+  const D=acts.reduce((a,x)=>a+(x[1]-x[0]),0),n=LYR.length,at=u=>{for(const x of acts){const d=x[1]-x[0];if(u<=d)return x[0]+u;u-=d}return acts[acts.length-1][1]};
+  LYR.forEach((c,i)=>{let t=at(i*D/n);if($('chkTapSnap').checked)t=Math.max(0,snapT(t,beatLen()));c.a=t});
+  LYR.forEach((c,i)=>{const nx=i<n-1?LYR[i+1].a:acts[acts.length-1][1];c.b=Math.min(nx-0.05,c.a+7)});return 'even';
 }
 function secAt(t){let n=SECS[0].name;SECS.forEach(x=>{if(x.est<=t+1e-6)n=x.name});return n}
 function lyrCues(){return LYR.filter(c=>c.a!=null).map(c=>({a:c.a,b:c.b,t:c.t}))}
@@ -935,7 +1183,7 @@ function buildSubs(){if(!LYRMAN&&LYR.length)autoTime();CUES=lyrCues();lastCue=-2
   $('subTable').querySelector('tbody').innerHTML=CUES.map(c=>`<tr><td>${esc(c.sec?secName(c.sec):secAt(c.a))}</td><td class="st">${fmt(c.a)}∼${fmt(c.b)}</td><td style="white-space:pre-line">${esc(c.t)}</td></tr>`).join('');
   $('srtBox').value=CUES.slice().sort((x,y)=>x.a-y.a).map((c,i)=>`${i+1}\n${srtTime(c.a)} --> ${srtTime(c.b)}\n${c.t}\n`).join('\n');}
 function barsOf(s){return Math.round((s.en-s.st)/barLen()*10)/10}
-function chipMist(m){return m==='white'?'<span class="chip past"><span class="dot" style="background:var(--past)"></span>화이트 미스트 · 회상</span>':'<span class="chip now"><span class="dot" style="background:var(--now)"></span>블랙 미스트 · 현재</span>'}
+function chipMist(m){if(m==='none')return '';return m==='white'?'<span class="chip past"><span class="dot" style="background:var(--past)"></span>화이트 미스트 · 회상</span>':'<span class="chip now"><span class="dot" style="background:var(--now)"></span>블랙 미스트 · 현재</span>'}
 function mistChips(s){if(typeof s.mist==='function'){return chipMist(s.mist(0))+chipMist(s.mist(1))}return chipMist(s.mist)}
 function secName(id){return SECS.find(x=>x.id===id).name}
 function showInfo(i){
@@ -944,7 +1192,7 @@ function showInfo(i){
   $('info').innerHTML=`<div class="chips"><span class="chip" style="color:${part.hex};border-color:${part.hex}55">${part.name} · ${s.scene}</span><span class="chip">${secName(s.sec)}</span></div>
   <div style="display:flex;gap:12px;align-items:baseline"><span class="no">${s.id}</span><span class="tc" style="font-family:var(--mono);color:var(--muted);font-size:13px">${fmt(s.st)}∼${fmt(s.en)} · ${(s.en-s.st).toFixed(1)}초 · ${barsOf(s)}마디</span></div>
   <div class="tt">${s.title}</div>
-  <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==7).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
+  <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==PJ.hideTech).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
   <dl class="kv"><dt>장소</dt><dd>${s.place}</dd><dt>샷</dt><dd>${s.size}</dd><dt>카메라</dt><dd>${s.move}</dd><dt>연기</dt><dd>${s.act}</dd></dl>
   <div class="tip">${s.tip}</div>`;
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',c.dataset.id===s.id));
@@ -981,7 +1229,7 @@ function loop(ts){
     if(hasAudio){cur=audio.currentTime;if(audio.ended){playing=false;$('btnPlay').textContent='▶ 재생'}}
     else{if(lastTs!=null)cur+=(ts-lastTs)/1000;if(cur>=total){cur=total-0.001;setPlay(false)}}
     const bi=Math.floor((cur-OFFS)/beatLen()+1e-6);
-    if(CLICK&&lastBeat!==null&&bi!==lastBeat&&bi>=0)tick(((bi%3)+3)%3===0);
+    if(CLICK&&lastBeat!==null&&bi!==lastBeat&&bi>=0)tick(((bi%METER)+METER)%METER===0);
     lastBeat=bi;lastTs=ts;render(false);
   }
   requestAnimationFrame(loop);
@@ -1027,7 +1275,7 @@ function buildSecEditor(){
   g.querySelectorAll('input').forEach((inp,i)=>inp.addEventListener('change',()=>setSec(i,parseT(inp.value),inp)));
   g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;setSec(i,Math.round(cur*10)/10,g.querySelectorAll('input')[i])}));
   const st=$('syncState'),tc=$('tempChip');
-  if(edited){st.textContent='직접 맞춘 값';st.className='chip now';tc.style.display='none'}else{st.textContent='가사 영상 기준 추정값';st.className='chip warn';tc.style.display=''}
+  if(edited){st.textContent='직접 맞춘 값';st.className='chip now';tc.style.display='none'}else{st.textContent='영상 기준 추정값';st.className='chip warn';tc.style.display=''}
 }
 function setSec(i,v,inp){
   const err=$('secErr');
@@ -1035,23 +1283,23 @@ function setSec(i,v,inp){
   if(!isFinite(v)){err.textContent=`${SECS[i].name}: m:ss 형식(예: 1:05)으로 입력해 주세요.`;inp&&inp.classList.add('bad');return}
   if(v<=prev||v>=next){err.textContent=`${SECS[i].name}: 앞 구간(${fmt(prev)})보다 늦고 다음 구간(${fmt(next)})보다 일러야 해요.`;inp&&inp.classList.add('bad');return}
   err.textContent='';SECS[i].st=v;edited=true;
-  try{localStorage.setItem('gradConti.secs2',JSON.stringify(SECS.map(s=>s.st)))}catch(e){}
+  try{localStorage.setItem(PJ.keys.secs,JSON.stringify(SECS.map(s=>s.st)))}catch(e){}
   refresh();
 }
-$('btnReset').addEventListener('click',()=>{SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));edited=false;try{localStorage.removeItem('gradConti.secs2')}catch(e){}$('secErr').textContent='';refresh()});
-function refresh(){syncBeatUI();computeTiming();buildSubs();buildTimeline();buildSecEditor();updateCardTimes();aKey='';lastIdx=-1;render(true)}
+$('btnReset').addEventListener('click',()=>{SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));edited=false;try{localStorage.removeItem(PJ.keys.secs)}catch(e){}$('secErr').textContent='';refresh()});
+function refresh(){syncBeatUI();computeTiming();buildShare();buildSubs();buildTimeline();buildSecEditor();updateCardTimes();aKey='';lastIdx=-1;render(true)}
 
 /* ===================== 콘티·가이드·계획 ===================== */
 function buildBoards(){
   let h='';
-  [1,2,3,4].forEach(pn=>{
+  Object.keys(PARTS).map(Number).forEach(pn=>{
     const p=PARTS[pn];const secIds=SECS.filter(s=>s.part===pn).map(s=>s.id);
     h+=`<div class="parthead" style="--pc:${p.hex}"><span class="ps">${p.scenes}</span><h3 style="font-family:var(--display);font-size:22px">${p.name} <span style="color:var(--muted);font-weight:400;font-size:16px">${p.sub}</span></h3><p>${p.desc}</p></div><div class="grid">`;
     SH.filter(s=>secIds.includes(s.sec)).forEach(s=>{
-      h+=`<article class="card" data-id="${s.id}"><button class="thumb" type="button" data-id="${s.id}" aria-label="${s.id} 부터 재생">${svgOf(s,s.id==='S17'?0.3:s.id==='S03'?0.85:s.id==='S04'?0.62:s.id==='S15'?0.3:0.6)}<span class="play">▶ 여기부터</span></button>
+      h+=`<article class="card" data-id="${s.id}"><button class="thumb" type="button" data-id="${s.id}" aria-label="${s.id} 부터 재생">${svgOf(s,PJ.thumbT[s.id]!=null?PJ.thumbT[s.id]:0.6)}<span class="play">▶ 여기부터</span></button>
       <div class="body"><div class="row1"><span class="sn">${s.id}</span><span class="tc" data-tc="${s.id}"></span><span class="chip">${secName(s.sec)}</span></div>
       <div class="ct">${s.title}</div>
-      <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==7).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
+      <div class="chips">${mistChips(s)}${s.tech.filter(n=>n!==PJ.hideTech).map(n=>`<span class="chip tech">#${n} ${TECH[n]}</span>`).join('')}</div>
       <dl class="kv"><dt>장소</dt><dd>${s.place}</dd><dt>샷</dt><dd>${s.size}</dd><dt>카메라</dt><dd>${s.move}</dd><dt>연기</dt><dd>${s.act}</dd></dl>
       <div class="tip">${s.tip}</div></div></article>`;
     });
@@ -1066,10 +1314,10 @@ function buildTech(){
 }
 function buildPlan(){
   $('planTable').querySelector('tbody').innerHTML=PLAN.map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="sn">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
-  let saved={};try{saved=JSON.parse(localStorage.getItem('gradConti.checks')||'{}')||{}}catch(e){}
+  let saved={};try{saved=JSON.parse(localStorage.getItem(PJ.keys.checks)||'{}')||{}}catch(e){}
   const mk=(arr,key)=>arr.map((t,i)=>{const id=`${key}${i}`;const [a,...b]=t.split(' · ');return `<label class="check" for="${id}"><input type="checkbox" id="${id}" ${saved[id]?'checked':''}><span>${a}${b.length?` <small>${b.join(' · ')}</small>`:''}</span></label>`}).join('');
   $('castList').innerHTML=mk(CAST,'c');$('propList').innerHTML=mk(PROPS,'p');
-  document.querySelectorAll('.check input').forEach(c=>c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem('gradConti.checks',JSON.stringify(saved))}catch(e){}}));
+  document.querySelectorAll('.check input').forEach(c=>c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(PJ.keys.checks,JSON.stringify(saved))}catch(e){}}));
 }
 
 function syncBeatUI(){$('inBpm').value=BPM;$('inOff').value=(Math.round(OFFS*100)/100).toFixed(2);$('selSnap').value=SNAP}
@@ -1078,7 +1326,7 @@ $('inOff').addEventListener('change',e=>{const v=+e.target.value;if(v>=0&&v<5){O
 $('selSnap').addEventListener('change',e=>{SNAP=e.target.value;saveBeat();refresh()});
 $('chkClick').addEventListener('change',e=>{CLICK=e.target.checked;if(CLICK)ensureCtx()});
 $('btnTap').addEventListener('click',()=>{OFFS=((cur%barLen())+barLen())%barLen();saveBeat();refresh();$('beatMsg').textContent=`첫 박을 ${OFFS.toFixed(2)}초 기준으로 맞췄어요.`});
-function shiftAll(d){for(let i=1;i<SECS.length;i++)SECS[i].st=Math.max(0.5,SECS[i].st+d);edited=true;try{localStorage.setItem('gradConti.secs2',JSON.stringify(SECS.map(x=>x.st)))}catch(e){}refresh()}
+function shiftAll(d){for(let i=1;i<SECS.length;i++)SECS[i].st=Math.max(0.5,SECS[i].st+d);edited=true;try{localStorage.setItem(PJ.keys.secs,JSON.stringify(SECS.map(x=>x.st)))}catch(e){}refresh()}
 $('btnShiftM').addEventListener('click',()=>shiftAll(-0.5));$('btnShiftP').addEventListener('click',()=>shiftAll(0.5));
 $('btnDetect').addEventListener('click',()=>detectBeat());
 async function detectBeat(){
@@ -1095,17 +1343,45 @@ async function detectBeat(){
     const fl=new Float32Array(n);for(let i=1;i<n;i++)fl[i]=Math.max(0,env[i]-env[i-1]);
     const sm=new Float32Array(n);for(let i=1;i<n-1;i++)sm[i]=(fl[i-1]+2*fl[i]+fl[i+1])/4;
     let best={sc:-1,bpm:147,ph:0};
-    for(let bpm=145;bpm<=149.001;bpm+=0.02){const bl=6000/bpm;for(let ph=0;ph<bl;ph+=1){let a=0,c=0;for(let x=ph;x<n;x+=bl){a+=sm[Math.round(x)];c++}a/=c;if(a>best.sc)best={sc:a,bpm,ph}}}
+    for(let bpm=PJ.bpm-2;bpm<=PJ.bpm+2.001;bpm+=0.02){const bl=6000/bpm;for(let ph=0;ph<bl;ph+=1){let a=0,c=0;for(let x=ph;x<n;x+=bl){a+=sm[Math.round(x)];c++}a/=c;if(a>best.sc)best={sc:a,bpm,ph}}}
     const bl=6000/best.bpm;let bj=0,bs=-1;
-    for(let j=0;j<3;j++){let a=0;for(let x=best.ph+j*bl;x<n;x+=3*bl)a+=sm[Math.round(x)];if(a>bs){bs=a;bj=j}}
-    BPM=Math.round(best.bpm*100)/100;OFFS=((best.ph+bj*bl)/100)%(3*bl/100);saveBeat();refresh();
+    for(let j=0;j<METER;j++){let a=0;for(let x=best.ph+j*bl;x<n;x+=METER*bl)a+=sm[Math.round(x)];if(a>bs){bs=a;bj=j}}
+    BPM=Math.round(best.bpm*100)/100;OFFS=((best.ph+bj*bl)/100)%(METER*bl/100);saveBeat();refresh();
     msg.textContent=`찾은 값: BPM ${BPM}, 첫 박 ${OFFS.toFixed(2)}초. ‘박자 소리’를 켜고 재생해 맞는지 들어 보세요. 마디 첫 박이 한 박 밀려 있으면 ‘지금이 마디 첫 박’으로 고쳐요.`;
   }catch(err){msg.textContent='이 파일에서는 박자를 찾지 못했어요. ‘박자 소리’를 켜고 ‘지금이 마디 첫 박’으로 직접 맞춰 주세요.'}
 }
-syncBeatUI();
-
-computeTiming();buildSubs();buildTimeline();buildSecEditor();buildBoards();updateCardTimes();buildTech();buildPlan();
-seek(5.5);requestAnimationFrame(loop);
+function buildShare(){
+  const el=$('shareNote');const has=SH.some(x=>x.cls!=null);if(!has){el.textContent='';return}
+  const sec=[0,0,0,0,0];SH.forEach(x=>{const d=x.en-x.st;if(x.cls==='all')sec.forEach((_,i)=>sec[i]+=d/5);else if(typeof x.cls==='number')sec[x.cls]+=d});
+  el.innerHTML='반별로 따로 나오는 시간(함께 나오는 컷은 5로 나눔): '+sec.map((v,i)=>`<b style="color:${CC[i]}">${CN[i]}</b> ${v.toFixed(1)}초`).join(' · ');
+}
+function loadProject(id){
+  if(playing)setPlay(false);
+  PJ=PROJ[id]||PROJ.bc;
+  PARTS=PJ.PARTS;DEFAULT_SECS=PJ.SECS;TECH=PJ.TECH;SH=PJ.SH;TECHDOC=PJ.TECHDOC;PLAN=PJ.PLAN;CAST=PJ.CAST;PROPS=PJ.PROPS;METER=PJ.meter;
+  SECS=JSON.parse(JSON.stringify(DEFAULT_SECS));edited=false;
+  try{const raw=localStorage.getItem(PJ.keys.secs);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr)&&arr.length===SECS.length){arr.forEach((v,i)=>{if(typeof v==='number')SECS[i].st=v});edited=true}}}catch(e){}
+  BPM=PJ.bpm;OFFS=0;SNAP='bar';
+  try{const b=JSON.parse(localStorage.getItem(PJ.keys.beat)||'null');if(b){if(isFinite(b.bpm))BPM=b.bpm;if(isFinite(b.off))OFFS=b.off;if(b.snap)SNAP=b.snap}}catch(e){}
+  LYR=[];LYRMAN=false;tapIdx=-1;$('lyrIn').value='';
+  try{const o=JSON.parse(localStorage.getItem(PJ.keys.lyr)||'null');if(o){LYR=Array.isArray(o.cues)?o.cues:[];LYRMAN=!!o.man;$('lyrIn').value=o.text||''}}catch(e){}
+  hasAudio=false;audioFile=null;try{audio.pause();audio.removeAttribute('src');audio.load()}catch(e){}$('audioIn').value='';
+  total=PJ.total;cur=0;
+  $('hdrEyebrow').textContent=PJ.eyebrow;$('hdrTitle').textContent=PJ.title;$('hdrLede').textContent=PJ.lede;
+  $('hdrChips').innerHTML=PJ.chips+`<span class="chip warn" id="tempChip">${PJ.tempText}</span>`;
+  $('syncNote').textContent=PJ.syncNote;$('sbTitle').textContent=PJ.sbTitle;$('sbNote').textContent=PJ.sbNote;
+  $('techTitle').textContent=PJ.techTitle;$('techNote').textContent=PJ.techNote;$('subNote').textContent=PJ.subNote;$('footBox').innerHTML=PJ.footer;
+  $('optBar').textContent=`마디(${METER}박)마다`;
+  $('audioNote').textContent=`음원 없이도 ${fmt(total)} 기준으로 재생돼요. 음원 파일(mp3 등)을 불러오면 노래와 함께 재생되고, 파일은 이 브라우저 안에서만 쓰여요. 스페이스바 재생/정지, ← → 컷 이동.`;
+  $('beatMsg').textContent='';$('lyrInfo').textContent='';$('srtMsg').textContent='';$('secErr').textContent='';
+  document.querySelectorAll('.ptabs a').forEach(a=>{const on=a.dataset.p===PJ.id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  aKey='';lastIdx=-1;lastCue=-2;
+  syncBeatUI();computeTiming();buildShare();buildSubs();buildTimeline();buildSecEditor();buildBoards();updateCardTimes();buildTech();buildPlan();
+  seek(PJ.startT);
+}
+function route(){const id=(location.hash||'').replace('#','')==='grade6'?'g6':'bc';if(!booted||PJ.id!==id){booted=true;loadProject(id)}}
+window.addEventListener('hashchange',route);
+route();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
