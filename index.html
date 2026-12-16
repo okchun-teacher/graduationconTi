@@ -183,7 +183,7 @@ footer ul{margin:0;padding-left:18px}
 </svg>
 
 <div class="wrap">
-<nav class="ptabs" aria-label="영상 선택"><a href="#broadcast" data-p="bc">① 방송부 축전 영상</a><a href="#grade6" data-p="g6">② 6학년 졸업 영상</a></nav>
+<nav class="ptabs" aria-label="영상 선택"><a href="#broadcast" data-p="bc">① 방송부 축전 영상</a><a href="#grade6" data-p="g6">② 6학년 졸업 영상</a><a href="#sakuranbo" data-p="sk">③ 사쿠란보 졸업 영상</a></nav>
 <header>
   <div class="eyebrow" id="hdrEyebrow"></div>
   <h1 id="hdrTitle"></h1>
@@ -350,9 +350,11 @@ function person(o){
   out+=El(x-9*s+ph,y-2*s,11*s,6*s,'#2e2a28')+El(x+9*s-ph,y-2*s,11*s,6*s,'#2e2a28');
   out+=R(x-24*s,sh,48*s,hip-sh+10*s,shirt,15*s);
   if(o.bag&&view==='back') out+=R(x-27*s,sh+10*s,54*s,(hip-sh)*0.82,o.bag,10*s);
-  const A={down:[[x-30*s-sw,hip+4*s],[x+30*s+sw,hip+4*s]],chest:[[x-8*s,sh+42*s],[x+8*s,sh+42*s]],up:[[x-46*s,sh-58*s],[x+46*s,sh-58*s]],reachL:[[x-88*s,sh+16*s],[x+30*s,hip+4*s]],reachR:[[x-30*s,hip+4*s],[x+88*s,sh+16*s]],wave:[[x-30*s,hip+4*s],[x+52*s,sh-56*s]],face:[[x-22*s,hy+16*s],[x+22*s,hy+16*s]],box:[[x-36*s,sh+52*s],[x+36*s,sh+52*s]],sign:[[x-40*s,sh+20*s],[x+40*s,sh+20*s]],point:[[x-30*s,hip+4*s],[x+16*s,sh-100*s]]}[arms]||[[x-30*s,hip],[x+30*s,hip]];
+  const A={down:[[x-30*s-sw,hip+4*s],[x+30*s+sw,hip+4*s]],chest:[[x-8*s,sh+42*s],[x+8*s,sh+42*s]],up:[[x-46*s,sh-58*s],[x+46*s,sh-58*s]],reachL:[[x-88*s,sh+16*s],[x+30*s,hip+4*s]],reachR:[[x-30*s,hip+4*s],[x+88*s,sh+16*s]],wave:[[x-30*s,hip+4*s],[x+52*s,sh-56*s]],face:[[x-22*s,hy+16*s],[x+22*s,hy+16*s]],box:[[x-36*s,sh+52*s],[x+36*s,sh+52*s]],sign:[[x-40*s,sh+20*s],[x+40*s,sh+20*s]],point:[[x-30*s,hip+4*s],[x+16*s,sh-100*s]],shoulder:[[x+17*s,sh+6*s],[x-17*s,sh+6*s]],shoulderL:[[x+21*s,sh+12*s],[x+30*s,hip+4*s]],shoulderR:[[x-30*s,hip+4*s],[x-21*s,sh+12*s]],thumb:[[x-48*s,sh-6*s],[x+48*s,sh-6*s]],heart:[[x-7*s,hy-hr-22*s],[x+7*s,hy-hr-22*s]],vee:[[x-30*s,hip+4*s],[x+46*s,hy+4*s]],cheek:[[hx-hr*0.8,hy+hr*0.9],[hx+hr*0.8,hy+hr*0.9]],hide:[[hx-hr*0.36,hy+9*s],[hx+hr*0.36,hy+9*s]]}[arms]||[[x-30*s,hip],[x+30*s,hip]];
   out+=L(x-19*s,sh+12*s,A[0][0],A[0][1],shirt,12*s)+L(x+19*s,sh+12*s,A[1][0],A[1][1],shirt,12*s);
   out+=Ci(A[0][0],A[0][1],7*s,skin)+Ci(A[1][0],A[1][1],7*s,skin);
+  if(arms==='thumb'){const ta=o.thumb||0;out+=tr(A[0][0],A[0][1]-4*s,R(-4.5,-22,9,22,skin,4.5),s,-ta)+tr(A[1][0],A[1][1]-4*s,R(-4.5,-22,9,22,skin,4.5),s,ta)}
+  if(arms==='vee'){out+=tr(A[1][0],A[1][1]-4*s,R(-9,-26,7,24,skin,3.5,'transform="rotate(-14)"')+R(2,-26,7,24,skin,3.5,'transform="rotate(14)"'),s,0)}
   if(view==='back'){
     if(o.pig) out+=Ci(hx-hr-4*s,hy+6*s,10*s,hair)+Ci(hx+hr+4*s,hy+6*s,10*s,hair);
     out+=Ci(hx,hy,hr+2*s,hair);
@@ -375,6 +377,7 @@ function person(o){
     if(o.blush) out+=Ci(fx-17*s*hs,ey+9*s,5*s,'#f08f8f','opacity=".45"')+Ci(fx+17*s*hs,ey+9*s,5*s,'#f08f8f','opacity=".45"');
     if(o.tear!=null) out+=`<path d="M${f(fx+ex)} ${f(ey+5*s+o.tear*16*s)} q${f(-3*s)} ${f(5*s)} 0 ${f(7*s)} q${f(3*s)} ${f(-2*s)} 0 ${f(-7*s)}Z" fill="#bfe3ff" opacity=".9"/>`;
   }
+  if(arms==='cheek'||arms==='hide'){const hrr=(arms==='hide'?13:10)*s*hs;out+=Ci(A[0][0],A[0][1],hrr,skin,'stroke="#d8a47c" stroke-width="'+f(1.6*s)+'"')+Ci(A[1][0],A[1][1],hrr,skin,'stroke="#d8a47c" stroke-width="'+f(1.6*s)+'"')}
   if(o.cap) out+=capSvg(hx,hy,hr,view);
   return out;
 }
@@ -1180,6 +1183,490 @@ const G6_PLAN=[
 const G6_CAST=['MC 2명(여·남) · M01∼M03, 다섯 반 공통','인터뷰 대표 1∼2명 · M02','에어 밴드 키보드·드럼 1∼2명 · G01 G02','빰빰 포즈 7명 · G03','오징어 게임 5∼7명 · G04∼G07','체포하겠어 4∼5명 · G08 G09','해피 1반 약 8명 · G10'];
 const G6_PROPS=['소품 마이크 2개 · MC용','레트로 MC 의상(정장·드레스 느낌)','키보드 · 드럼(또는 대용품) · 빨간 조명','초록 체육복 · 흰 번호표','공기 5알','정장·어두운 겉옷 · 선글라스','블루투스 스피커 · 현장에서 노래 틀기','출연 학생 초상권 동의서'];
 
+
+/* ===================== 사쿠란보 축전: 그림 ===================== */
+const CHR='#e0344b',CHD='#b5223a',LEAF='#5aa84f';
+function cherry(x,y,s,r=0,op=1){return `<g opacity="${op}">`+tr(x,y,`<path d="M-26 10 Q-12 -56 6 -78 M26 14 Q16 -46 6 -78" stroke="#4d6b2e" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M6 -78 q30 -26 60 -6 q-30 14 -60 6z" fill="${LEAF}"/>${Ci(-28,30,30,CHR)}${Ci(26,34,30,CHD)}${Ci(24,32,26,CHR)}${Ci(-38,20,8,'#fff','opacity=".6"')}${Ci(15,23,7,'#fff','opacity=".55"')}`,s,r)+'</g>'}
+function skWall(c1='#fde3e6',c2='#f3c7cc'){let s=R(0,0,W,H,c1);for(let i=0;i<14;i++)s+=cherry((i*233)%1560+30,(i*151)%520+150,0.5,(i*37)%40-20,.2);return s+R(0,690,W,210,c2)+L(0,690,W,690,'#e6a9b0',4)}
+const BT=()=>(cur-OFFS)/beatLen();
+const MOVES=[['①','볼에 손 꽃받침'],['②','엄지 척, 빙글빙글'],['③','어깨 어깨 톡톡']];
+const moveAt=b=>((Math.floor(b/4)%3)+3)%3;
+function kidMove(o,k,b){
+  const q=Object.assign({kid:true,mouth:'big',blush:true},o);
+  const ph=((b%1)+1)%1,bi=Math.floor(b);
+  if(k===0){q.arms='cheek';q.tilt=(bi%2?1:-1)*7}
+  else if(k===1){q.arms='thumb';q.thumb=Math.sin(b*Math.PI)*45}
+  else{q.arms=bi%2?'shoulderL':'shoulderR';q.tilt=(bi%2?-1:1)*5}
+  return person(q);
+}
+function moveCard(k,x,y,sc=1,dim=false){const m=MOVES[k];return tr(x,y,`<g opacity="${dim?.45:1}">${R(-190,-58,380,116,'#ffffff',26,`stroke="${CHR}" stroke-width="6"`)}${T(-130,20,m[0],58,CHR)}${T(40,16,m[1],32,'#5a2a30')}</g>`,sc)}
+function bubble(x,y,w,h,txt,size=40,col='#3a2a2c',tail=-1){return R(x-w/2,y-h/2,w,h,'#ffffff',h/2,'stroke="#3a2a2c" stroke-width="4"')+`<path d="M${f(x+tail*w*0.18)} ${f(y+h/2-3)} l${f(tail*-30)} 46 l${f(tail*-6)} -46z" fill="#fff" stroke="#3a2a2c" stroke-width="4" stroke-linejoin="round"/>`+R(x+tail*w*0.18-(tail<0?34:4),y+h/2-8,40,12,'#fff')+T(x,y+size*0.36,txt,size,col)}
+function lowerThird(a,b){return R(90,650,560,110,'#1c1a24',14,'opacity=".82"')+R(90,650,14,110,CHR,4)+T(375,697,a,32,'#ffffff')+T(375,742,b,26,'#f7c8cf')}
+function hallSide(off,o={}){
+  let s=R(0,0,W,H,'#efe7d8')+R(0,0,W,90,'#f6f1e7')+R(0,650,W,250,'#c8ab86')+L(0,650,W,650,'#a88a63',5);
+  for(let i=-1;i<6;i++){const x=((i*420-off)%2520+2520)%2520-420;
+    s+=R(x+40,170,220,230,'#d6e8f2',6)+R(x+40,170,220,230,'none',6,'stroke="#b9a58a" stroke-width="10"')+L(x+150,170,x+150,400,'#b9a58a',6);
+    s+=R(x+300,250,90,400,'#9c7a5a',4)+R(x+312,262,66,120,'#cfe2ee',3)+R(x+290,200,110,40,'#ffffff',6)+T(x+345,230,o.sign?o.sign(i):'6-'+(((i%5)+5)%5+1),24,'#5a4a3a')}
+  for(let i=0;i<12;i++){const x=((i*170-off*1.2)%2040+2040)%2040-200;s+=R(x,820,100,6,'#d9c2a0',3)}
+  return s;
+}
+function fingers(x,y,s,n,sleeve='#5b7fb8',r=0){
+  const sk=P.skin;let g=R(-46,70,92,150,sleeve,12)+R(-42,-12,84,124,sk,34);
+  const fx=[-28,-10,8,26];
+  fx.forEach((xx,i)=>{const up=i<n&&n<5?true:n>=5;const ord=[1,2,3,0];const isUp=n>=5?true:ord.indexOf(i)<n;g+=isUp?R(xx-8,-64+(i===0||i===3?14:0),16,74,sk,8):R(xx-8,-24,16,30,sk,8)});
+  g+=n>=5?`<rect x="32" y="-6" width="16" height="60" rx="8" fill="${sk}" transform="rotate(-38 40 24)"/>`:R(-30,10,52,18,'#e4b893',9);
+  return tr(x,y,g,s,r);
+}
+function shutter(t,at){const d=Math.abs(t-at);return d<0.04?R(0,0,W,H,'#fff',0,`opacity="${f((1-d/0.04)*100)/100}"`):''}
+function sparkles(n,t,col='#fff7c8'){let s='';for(let i=0;i<n;i++){const x=(i*277)%W,y=(i*163)%700+100,a=0.3+0.7*Math.abs(Math.sin(t*6+i));s+=`<path d="M${x} ${y-14} L${x+4} ${y-4} L${x+14} ${y} L${x+4} ${y+4} L${x} ${y+14} L${x-4} ${y+4} L${x-14} ${y} L${x-4} ${y-4}Z" fill="${col}" opacity="${f(a*100)/100}"/>`}return s}
+function heartP(x,y,s,c=CHR,op=1){return tr(x,y,`<path d="M0 30 C-60 -10 -40 -60 0 -30 C40 -60 60 -10 0 30Z" fill="${c}" opacity="${op}"/>`,s)}
+function beams(x,n=5,op=.12){let s='';for(let i=0;i<n;i++){const a=x+i*120;s+=`<polygon points="${a},0 ${a+70},0 ${a+420},900 ${a+180},900" fill="#fff3c8" opacity="${op}"/>`}return s}
+function dust(t,n=26){let s='';for(let i=0;i<n;i++){const x=(i*213+t*90*(1+i%3))%W,y=(i*137+Math.sin(t*3+i)*30)%760+80;s+=Ci(x,y,2+(i%3),'#fffbe0',`opacity="${f((0.25+(i%4)*0.12)*100)/100}"`)}return s}
+function viewfinder(){let s='';[[140,140,1,1],[1460,140,-1,1],[140,760,1,-1],[1460,760,-1,-1]].forEach(([x,y,a,b])=>{s+=L(x,y,x+a*70,y,'#fff',6)+L(x,y,x,y+b*70,'#fff',6)});return s+Ci(800,450,10,'none','stroke="#fff" stroke-width="4"')}
+function bike(x,y,s,c,w){return tr(x,y,`${Ci(-70,0,46,'none','stroke="#333" stroke-width="9"')}${Ci(70,0,46,'none','stroke="#333" stroke-width="9"')}<path d="M-70 0 L-10 -10 L40 -60 L70 0 M-10 -10 L-26 -66 M40 -60 L34 -88" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>${L(-40,-66,-12,-66,'#333',10)}${L(20,-88,48,-88,'#333',8)}${L(-70,0,-70+Math.cos(w)*40,Math.sin(w)*40,'#555',3)}${L(70,0,70+Math.cos(w)*40,Math.sin(w)*40,'#555',3)}`,s)}
+function shoeCubby(x,y,cols,rows,empty){let s=R(x-12,y-12,cols*120+24,rows*90+24,'#a77b52',8);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const xx=x+c*120,yy=y+r*90;s+=R(xx,yy,108,78,'#6e4f36',4);if(!(empty&&empty(r,c)))s+=El(xx+34,yy+62,26,12,'#f4f1ea')+El(xx+74,yy+62,26,12,'#e8e4da')+R(xx+12,yy+48,44,16,'#5b9bd5',6)+R(xx+52,yy+48,44,16,'#5b9bd5',6)}return s}
+function lockerWall(open,items){let s=R(0,0,W,H,'#e9e2d4')+R(0,720,W,180,P.floor);for(let r=0;r<3;r++)for(let c=0;c<8;c++){const x=120+c*170,y=120+r*190;s+=R(x,y,160,180,'#7fa3c7',6)+R(x+60,y+20,40,8,'#5f83a7',3)+T(x+80,y+150,String(r*8+c+1),26,'#ffffff')}
+  if(open>0){const x=120+3*170,y=120+190;s+=R(x,y,160,180,'#3a3f4a',4);s+=`<polygon points="${x},${y} ${x-open*120},${y-20*open} ${x-open*120},${y+200*open+180*(1-open)} ${x},${y+180}" fill="#9fbfdc"/>`;s+=items||''}
+  return s}
+function emptyRoom(kind,t){
+  let s;
+  if(kind==='class'){s=classroomBg();for(let r=0;r<3;r++)for(let c=0;c<5;c++){const x=200+c*260+r*-30,y=700+r*80,sc=0.8+r*0.15;s+=R(x,y-70*sc,170*sc,16*sc,'#c9925c',4)+R(x+20*sc,y-150*sc,120*sc,60*sc,'#8a96a8',4,'opacity=".9"')+L(x+30*sc,y-90*sc,x+30*sc,y-150*sc,'#7d8796',5)+L(x+130*sc,y-90*sc,x+130*sc,y-150*sc,'#7d8796',5)}s+=T(1140,330,'졸업 축하해',64,'#f4f0e6','',"Gowun Batang, serif");s+=beams(60,4,.16)}
+  else if(kind==='hall'){s=corridor({glow:0.8})+beams(900,3,.1)}
+  else if(kind==='gym'){s=R(0,0,W,H,'#2a2428')+R(200,120,1200,520,'#6b2a36',8)+R(240,150,1120,460,'#7c3141',6);for(let i=0;i<8;i++)s+=R(240+i*140,150,70,460,'#8a3a4a',0,'opacity=".5"');s+=R(120,620,1360,40,'#5a4a3a')+R(0,660,W,240,'#b98b58')+`<polygon points="640,0 960,0 1150,900 450,900" fill="#fff3c8" opacity=".14"/>`+El(800,760,300,60,'#fff3c8','opacity=".18"')+T(800,300,'졸업을 축하합니다',60,'#f8e6c8','',"Gowun Batang, serif")}
+  else if(kind==='av'){s=R(0,0,W,H,'#1d2230')+R(360,110,880,400,'#dfe8f2',6)+R(380,130,840,360,'#f4f8fb',4)+T(800,330,'IBS 일신방송부',54,'#4a5a72');for(let r=0;r<4;r++)for(let c=0;c<9;c++){const x=120+c*160+(r%2)*40,y=600+r*90;s+=R(x,y,120,70,'#7a2f3e',14)+R(x,y-30,120,40,'#8f3a4b',12)}s+=`<polygon points="800,40 760,110 840,110" fill="#fff" opacity=".3"/>`+`<polygon points="790,100 380,510 1220,510" fill="#eaf2ff" opacity=".08"/>`}
+  else{s=shelves()+R(560,120,480,560,'#fff6d8',6)+R(560,120,480,560,'none',6,'stroke="#8a6744" stroke-width="16"')+L(800,120,800,680,'#8a6744',10)+L(560,400,1040,400,'#8a6744',10)+Ci(800,400,420,'url(#gGlow)','opacity=".7"')+`<polygon points="560,120 1040,120 1500,900 120,900" fill="#fff3c8" opacity=".16"/>`+R(420,700,760,30,'#8a6744')+dust(t)}
+  return s;
+}
+function seated(x,y,s,o){return person(Object.assign({kid:true,s,x,y},o))}
+
+const SK={};
+SK.guide=t=>{
+  let s=skWall()+R(360,130,880,110,'#ffffff',30,`stroke="${CHR}" stroke-width="6"`)+T(800,205,'사쿠란보 율동, 미리 배우기!',54,CHR)+cherry(300,190,0.9,-12)+cherry(1300,190,0.9,12);
+  const b=Math.floor(t*10)%2;
+  s+=person({x:560,y:1000,s:3.3,kid:true,shirt:'#ffffff',pants:'#3d4555',arms:'chest',mouth:b?'big':'smile',view:'front',pig:true,blush:true})+mic(590,560,1.5,8);
+  s+=person({x:1040,y:1000,s:3.3,kid:true,shirt:'#2f3a52',arms:t>0.55?'wave':'chest',mouth:b?'smile':'big',view:'front',blush:true})+mic(1010,560,1.5,-8);
+  if(t>0.15)s+=bubble(800,340,760,96,t<0.55?'졸업 영상 보기 전에, 율동 3개만!':'노래 나오면 다 같이 해요~',40);
+  s+=R(1260,690,260,60,'#1c1a24',30,'opacity=".75"')+T(1390,732,'IBS 방송부',30,'#fff');
+  return cam(s,{z:lerp(1,1.05,t)});
+};
+function skMove(k){return t=>{
+  let s=skWall();const b=t*8;
+  s+=kidMove({x:800,y:990,s:3.4,shirt:'#ffffff',pig:true},k,b);
+  s+=moveCard(k,330,200,1.05);
+  MOVES.forEach((m,i)=>{s+=tr(1380,190+i*80,`${R(-120,-30,240,60,i===k?CHR:'#ffffff',30,i===k?'':'stroke="#e6a9b0" stroke-width="3"')}${T(0,12,m[0]+' '+['볼','엄지','어깨'][i],30,i===k?'#fff':'#a8777e')}`)});
+  if(k===1)s+=`<path d="M${800-260} 360 a60 60 0 1 1 1 0" stroke="${CHR}" stroke-width="6" fill="none" stroke-dasharray="14 12" opacity=".7"/><path d="M${800+260} 360 a60 60 0 1 0 -1 0" stroke="${CHR}" stroke-width="6" fill="none" stroke-dasharray="14 12" opacity=".7"/>`;
+  if(k===2&&Math.floor(b)%2)s+=T(560,420,'톡!',60,CHR)+T(1040,420,'톡!',60,CHR);
+  return cam(s,{z:1.06});
+}}
+SK.practice=t=>{
+  let s=skWall('#fff0f2','#f6d3d7');const b=BT(),k=moveAt(b);
+  let row='';for(let i=0;i<9;i++){const x=800+(i-4)*150;row+=kidMove({x,y:930-((i%2)*20),s:1.7,shirt:['#ffffff','#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8'][i%5],pig:i%3===1},k,b+(i%2)*0)}
+  s=skWall('#fff0f2','#f6d3d7')+row;
+  s+=kidMove({x:560,y:700,s:2.1,shirt:'#ffffff',pig:true},k,b)+kidMove({x:1040,y:700,s:2.1,shirt:'#2f3a52'},k,b);
+  s+=moveCard(k,800,200,1);
+  s+=R(1300,150,220,56,'#1c1a24',28,'opacity=".7"')+T(1410,188,'같이 해요!',28,'#fff');
+  return cam(s,{z:lerp(1.04,1,t)});
+};
+SK.title=t=>{
+  const p=ez(seg(t,0.15,0.6));
+  let s=R(0,0,W,H,'#14111a')+sparkles(18,t,'#f7c8cf');
+  s+=`<g opacity="${f(p*100)/100}">`+cherry(800,330,1.6,0)+T(800,560,'졸업을 축하해요, 6학년!',72,'#fff4f6','',"Gowun Batang, serif")+T(800,630,'IBS 일신방송부 · 일신초 후배들',30,'#f7c8cf')+'</g>';
+  return s;
+};
+SK.gateHello=t=>{
+  let s=sky()+sun(260,180,240)+R(0,600,W,300,'#d9bf98');
+  s+=school(300,600,1000,260);
+  s+=R(180,300,110,360,'#8d8f96',6)+R(1310,300,110,360,'#8d8f96',6)+R(290,330,1020,12,'#6e7178',4)+R(610,342,380,50,'#6e7178',8)+T(800,379,'일신초등학교',32,'#ffffff');
+  const b=Math.floor(t*14)%2;
+  for(let i=0;i<4;i++){s+=person({x:240+i*90,y:820+(i%2)*14,s:1.6,kid:true,shirt:['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8'][i],arms:(i+b)%2?'wave':'up',mouth:'big',view:'right',pig:i%2===1})}
+  for(let i=0;i<4;i++){s+=person({x:1360-i*90,y:820+(i%2)*14,s:1.6,kid:true,shirt:['#cfe9c8','#fff2b8','#f6c1c9','#bfe0f5'][i],arms:(i+b)%2?'up':'wave',mouth:'big',view:'left',pig:i%2===0})}
+  const d=seg(t,0,1);
+  s+=person({x:780,y:lerp(700,980,d),s:lerp(1.5,2.6,d),shirt:'#2f3a52',pants:'#2f3a52',kid:true,walk:t*40,arms:'down',mouth:'smile',bag:'#7a5a44'});
+  s+=person({x:900,y:lerp(690,960,d),s:lerp(1.45,2.5,d),shirt:'#c0405a',kid:true,walk:t*40+2,arms:d>0.5?'wave':'down',mouth:'big',pig:true,bag:'#d9b27a'});
+  if(t>0.12)s+=bubble(380,520,330,84,'졸업 축하해!',40,'#c2452f',1)+(t>0.3?bubble(1220,500,330,84,'축하해요~!',40,'#c2452f',-1):'');
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+SK.pamphlet=t=>{
+  const off=t*1600;let s=hallSide(off);
+  const b=Math.floor(t*16)%2;
+  s+=person({x:820,y:900,s:3.1,kid:true,shirt:'#f5c542',arms:'sign',mouth:'big',view:'right',walk:t*60,pig:true,blush:true});
+  s+=tr(905,560,`${R(-70,-90,140,180,'#ffffff',6,'stroke="#c9c2b6" stroke-width="3"')}${T(0,-46,'졸업식',26,CHR)}${T(0,-12,'순서지',26,CHR)}${L(-44,24,44,24,'#bbb',4)}${L(-44,48,44,48,'#bbb',4)}${L(-44,72,30,72,'#bbb',4)}`,1,8);
+  for(let i=0;i<3;i++){const x=((i*640-off*0.6)%1920+1920)%1920-160;s+=person({x,y:860,s:2.2,kid:true,shirt:['#bfe0f5','#cfe9c8','#f6c1c9'][i],arms:b?'wave':'down',mouth:'big',view:'left'})}
+  if(Math.floor(t*4)%2===0)s+=bubble(1200,330,300,80,'졸업 축하~!',36,'#c2452f',-1);
+  return cam(s,{y:Math.sin(t*50)*5});
+};
+SK.fingers=t=>{
+  let s=R(0,0,W,H,'#f3e3c8')+Ci(1200,260,380,'url(#gGlow)','opacity=".6"')+G(school(100,700,900,300),'filter="url(#bl12)" opacity=".5"');
+  const sh=t>0.42&&t<0.55;
+  s+=person({x:1060,y:1500,s:6.2,kid:true,shirt:'#2f3a52',arms:'down',mouth:t<0.42?'smile':t<0.55?'flat':'big',tilt:sh?Math.sin(t*120)*8:0,blush:t>0.55});
+  if(t<0.45)s+=fingers(640,560,2.6,2,'#2f3a52',-6);
+  else{const p=ez(seg(t,0.5,0.62));s+=fingers(lerp(640,520,p),560,2.6,5,'#2f3a52',-10)+fingers(lerp(800,760,p),lerp(700,580,p),2.6,1,'#2f3a52',10)}
+  if(t<0.45)s+=R(220,150,240,110,'#ffffff',20,'opacity=".92"')+T(340,228,'2년?',64,'#6a6a6a');
+  else if(t>0.55)s+=R(200,140,300,130,CHR,22)+T(350,232,'6년!',80,'#fff');
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+function cappedKids(){let s=R(0,0,400,400,'#cfe3f0')+R(0,250,400,150,'#d9bf98')+R(40,90,320,150,'#efe4cf')+R(120,40,160,40,'#ffffff',6)+T(200,70,'입학식',24,CHR);for(let i=0;i<4;i++)s+=person({x:70+i*86,y:380,s:1.05,kid:true,cap:true,shirt:['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8'][i],mouth:'big',arms:i===1?'wave':'down',pig:i%2===0});return s}
+SK.firstGrade=t=>{
+  let s=R(0,0,W,H,'#f7efe2');
+  s+=polaroid(520,120,560,lerp(-6,-2,t),cappedKids());
+  s+=T(1300,700,'6년 전',54,'#8a6a50','',"Gowun Batang, serif");
+  return cam(s,{z:lerp(1.12,1.02,ez(t))});
+};
+SK.shy=t=>{
+  let s=R(0,0,W,H,'#b9c1cc')+Ci(800,420,520,'url(#gGlow)','opacity=".5"')+R(80,180,160,200,'#ffffff',8,'opacity=".7"')+L(160,380,160,700,'#555',8)+R(1360,180,160,200,'#ffffff',8,'opacity=".7"')+L(1440,380,1440,700,'#555',8);
+  const hide=t>0.25&&t<0.7;
+  s+=person({x:800,y:1300,s:5.4,kid:true,shirt:'#2f3a52',arms:hide?'hide':'down',mouth:hide?'big':t<0.25?'flat':'big',blush:true,eyes:hide?'down':undefined,tilt:hide?6:0});
+  s+=viewfinder()+shutter(t,0.82);
+  if(hide)s+=T(1180,300,'으아…',54,'#5a2a30');
+  return s;
+};
+SK.fight=t=>{
+  let s=shelves()+R(0,700,W,200,'#c9a57e');
+  const turn=t>0.55,p=Math.sin(t*40);
+  if(!turn){s+=person({x:650+p*16,y:900,s:3.2,kid:true,shirt:'#bfe0f5',arms:p>0?'reachR':'down',mouth:'flat',view:'right'})+person({x:950-p*16,y:900,s:3.1,kid:true,shirt:'#fff2b8',arms:p<0?'reachL':'down',mouth:'flat',view:'left'});s+=T(800,300,'툭!',70,CHR,`opacity="${p>0?1:.3}"`)}
+  else{s+=person({x:600,y:900,s:3.2,kid:true,shirt:'#bfe0f5',arms:'chest',mouth:'flat',view:'left'})+person({x:1000,y:900,s:3.1,kid:true,shirt:'#fff2b8',arms:'chest',mouth:'flat',view:'right'});s+=bubble(420,330,200,80,'흥!',44,'#5a2a30',1)+bubble(1180,330,200,80,'흥!',44,'#5a2a30',-1)}
+  return cam(s,{z:lerp(1,1.06,t),x:turn?0:p*4});
+};
+SK.makeup=t=>{
+  let s=shelves()+R(0,700,W,200,'#c9a57e');
+  const look=t>0.2,hug=ez(seg(t,0.62,0.85));
+  s+=person({x:lerp(600,720,hug),y:900,s:3.2,kid:true,shirt:'#bfe0f5',arms:hug>0.5?'reachR':t>0.38?'heart':'chest',mouth:look?'smile':'flat',view:look?'right':'left',blush:look});
+  s+=person({x:lerp(1000,880,hug),y:900,s:3.1,kid:true,shirt:'#fff2b8',arms:hug>0.5?'reachL':t>0.38?'heart':'chest',mouth:look?'smile':'flat',view:look?'left':'right',blush:look});
+  if(t>0.38)for(let i=0;i<6;i++){const a=seg(t,0.38+i*0.06,0.9);if(a>0)s+=heartP(800+Math.sin(i*2.1)*220,lerp(560,200,a),0.7+(i%3)*0.2,CHR,f((1-a)*100)/100)}
+  return cam(s,{z:lerp(1.02,1.1,t)});
+};
+SK.locker=t=>{
+  const op=ez(seg(t,0.1,0.45));let it='';
+  if(op>0.3){const p=ez(seg(t,0.3,0.9));[[0,'#f5c542'],[1,'#ffffff'],[2,CHR],[3,'#5b9bd5'],[4,'#6fbf73'],[5,'#ffffff']].forEach(([i,c])=>{const a=-0.9+i*0.4,x=630+Math.cos(a)*p*(260+i*30),y=400+Math.sin(a)*p*200+p*p*120;it+=i%2?polaroid(x-60,y-70,120,(i*23)%40-20,photoKids()):tr(x,y,R(-40,-30,80,60,c,10),1,i*20)})}
+  let s=lockerWall(op,it);
+  return cam(s,{z:lerp(1,1.12,t),x:lerp(0,-120,t)});
+};
+SK.split3=t=>{
+  let s=R(0,0,W,H,'#0f0d14');
+  const poses=[{arms:'vee',shirt:'#2f3a52'},{arms:'cheek',shirt:'#c0405a',pig:true},{arms:'thumb',shirt:'#3a6d5a',thumb:20}];
+  const names=['6학년 ○반 ○○○','6학년 ○반 ○○○','6학년 ○반 ○○○'];
+  for(let i=0;i<3;i++){const a=0.04+i*0.3,p=ez(seg(t,a,a+0.1));if(p<=0)continue;
+    const x0=i*533,dy=(i%2?-1:1)*(1-p)*900;
+    let pn=R(0,0,533,H,['#1b2440','#3a1420','#14302a'][i])+`<polygon points="0,${H*0.62} 533,${H*0.45} 533,${H*0.58} 0,${H*0.75}" fill="${CHR}" opacity=".55"/>`;
+    for(let k=0;k<5;k++)pn+=L(40+k*110,120,-60+k*110,800,'#ffffff',3,'opacity=".07"');
+    pn+=person(Object.assign({x:266,y:1250,s:4.6,kid:true,mouth:'big',blush:true},poses[i]));
+    pn+=`<g transform="translate(440 160)">${names[i].split('').map((c,j)=>T(0,j*40,c,34,'#ffffff')).join('')}</g>`;
+    s+=`<svg x="${x0}" y="${f(dy)}" width="533" height="${H}" viewBox="0 0 533 ${H}">${pn}</svg>`;
+    s+=L(x0,0,x0,H,'#ffffff',8);
+    const hit=seg(t,a+0.1,a+0.14);if(hit>0&&hit<1)s+=R(x0,0,533,H,'#fff',0,`opacity="${f((1-hit)*60)/100}"`);
+  }
+  const sh=[0.14,0.44,0.74].some(a=>t>a&&t<a+0.04);
+  return cam(s,{x:sh?8:0,y:sh?-6:0,z:1.01});
+};
+SK.cry=t=>{
+  let s=playground(200,{sun:[1300,220,260]});
+  for(let i=0;i<14;i++){const x=i*120;s+=`<polygon points="${x},150 ${x+60},150 ${x+30},200" fill="${CC[i%5]}"/>`}s+=L(0,150,W,150,'#7a5a3e',3);
+  s+=person({x:700,y:930,s:3.2,kid:true,shirt:'#ffffff',pants:'#2f3a52',arms:'face',mouth:'sad',eyes:'down',tear:(t*3)%1});
+  s+=person({x:960,y:930,s:3.1,kid:true,shirt:'#ffffff',pants:'#2f3a52',arms:'reachL',mouth:'smile',view:'left',pig:true});
+  s+=R(560,620,90,20,'#e94b3c',8,`transform="rotate(-20 600 630)"`);
+  return cam(s,{z:lerp(1.04,1.1,t)});
+};
+SK.trip=t=>{
+  const off=t*900;let s=sky()+sun(1300,200,200);
+  for(let i=-1;i<7;i++){const x=((i*360-off*0.4)%2520+2520)%2520-360;s+=El(x,640,260,120,'#9cc48a')}
+  s+=R(0,620,W,280,'#cfe1b0')+R(0,720,W,90,'#9a9a9a')+L(0,765,W,765,'#ffffff',5,'stroke-dasharray="40 30"');
+  for(let i=-1;i<9;i++){const x=((i*260-off)%2340+2340)%2340-260;s+=tree(x,640,0.7,'#7a5d47')}
+  [[620,'#c0405a',true],[960,'#2f3a52',false]].forEach(([x,c,pg],i)=>{const w=t*30+i;s+=bike(x,800,1.5,c,w)+person({x:x+10,y:700,s:2.0,kid:true,shirt:c,arms:'reachR',mouth:'big',view:'right',pig:pg})});
+  return cam(s,{y:Math.sin(t*40)*3});
+};
+SK.album=t=>{
+  let s=R(0,0,W,H,'#b9895b');for(let i=0;i<8;i++)s+=L(0,i*120,W,i*120+40,'#a87a4d',4,'opacity=".5"');
+  const c=ez(seg(t,0.05,0.35)),burst=ez(seg(t,0.35,0.95));
+  s+=R(420,200,760,520,'#f4efe2',8)+L(800,200,800,720,'#d8cdb6',4);
+  s+=`<polygon points="800,200 ${lerp(1180,800,c)},${lerp(200,170,c)} ${lerp(1180,800,c)},${lerp(720,750,c)} 800,720" fill="${CHR}"/>`;
+  if(c>0.9)s+=R(420,200,380,520,CHR,8)+T(610,450,'졸업 문집',44,'#fff','',"Gowun Batang, serif");
+  for(let i=0;i<9;i++){if(burst<=0)break;const a=i/9*Math.PI*2,r=burst*(360+(i%3)*80);s+=polaroid(800+Math.cos(a)*r-90,460+Math.sin(a)*r*0.7-100,180,(i*41)%60-30,i%2?photoKids():cappedKids())}
+  return cam(s,{z:lerp(1.05,1,t)});
+};
+SK.smile=t=>{
+  let s=sky('gDusk')+sun(1100,330,420)+R(0,640,W,260,'#d9bf98')+G(school(-100,660,900,280),'filter="url(#bl6)"');
+  s+=person({x:760,y:1480,s:5.8,kid:true,shirt:'#2f3a52',arms:'down',mouth:t>0.2?'big':'smile',view:'right',blush:true});
+  for(let i=0;i<4;i++)s+=Ci(1100-i*150,330+i*90,30-i*5,'#fff3c8',`opacity="${f((0.35-i*0.07)*100)/100}"`);
+  return cam(s,{z:lerp(1,1.06,t)});
+};
+SK.scope=t=>{
+  const z=lerp(1,1.9,ez(seg(t,0.2,0.8)));
+  let inner=playground(300,{sun:[1300,200,200]});
+  for(let i=0;i<5;i++)inner+=person({x:620+i*90,y:820,s:1.1,kid:true,shirt:CC[i],arms:(Math.floor(t*12)+i)%2?'wave':'up',mouth:'big',pig:i%2===1});
+  let s=`<defs><clipPath id="cpScope"><circle cx="800" cy="450" r="${f(lerp(260,330,t))}"/></clipPath></defs>`+R(0,0,W,H,'#0b0b0d')+`<g clip-path="url(#cpScope)">${cam(inner,{z,x:lerp(0,60,t)*z,y:lerp(0,240,ez(seg(t,0.2,0.8)))})}</g>`;
+  s+=Ci(800,450,f(lerp(260,330,t)),'none','stroke="#2a2a2e" stroke-width="30"');
+  s+=hand(800,lerp(1020,980,t),3,0,'#f5c542');
+  return s;
+};
+function classDance(ks){return t=>{
+  const k=ks[Math.min(ks.length-1,Math.floor(t*ks.length))];const b=BT(),mv=moveAt(b);
+  let s=classRoom(k,{small:true,sub:'사쿠란보!'});
+  for(let r=1;r>=0;r--)for(let i=0;i<5;i++){const x=800+(i-2)*230+(r?115:0),y=r?760:890,sc=r?1.7:2.1;if(r&&i===4)continue;s+=kidMove({x,y,s:sc,shirt:classMix(k)[(i+r*2)%7],pig:(i+r)%3===1},mv,b)}
+  s+=R(40,40,200,86,CC[k],18)+T(140,100,CN[k],52,'#fff')+moveCard(mv,1360,190,0.7);
+  return cam(s,{z:1.02+0.02*Math.sin(t*Math.PI*4)});
+}}
+SK.teachers=t=>{
+  let s=hallSide(200,{sign:i=>['교무실','행정실','보건실','교무실','6-1','6-2','6-3'][((i%7)+7)%7]});const b=BT(),mv=moveAt(b);
+  const pop=ez(seg(t,0,0.2));
+  for(let i=0;i<4;i++){const x=440+i*240;s+=kidMove({x,y:lerp(1300,900,pop),s:2.7,kid:false,shirt:['#6b7a8f','#b56576','#4f7c6a','#8a6bb0'][i],pants:'#3d4555',hair:i%2?'#3b2c26':'#1f1a18',mouth:'big'},mv,b)}
+  s+=person({x:1440,y:940,s:2.4,kid:true,shirt:'#2f3a52',arms:'face',mouth:'o',view:'left'});
+  if(t>0.25)s+=bubble(1280,330,320,80,'선생님들?!',38,'#c2452f',1);
+  s+=R(40,40,320,80,'#1c1a24',18,'opacity=".75"')+T(200,94,'담임 선생님들',38,'#fff');
+  return cam(s,{z:1.03});
+};
+SK.heartRelay=t=>{
+  let s=classroomBg()+desks(820,1,5,140,300);
+  const xs=[260,560,860,1160,1420];
+  xs.forEach((x,i)=>{s+=person({x,y:900,s:i===0?2.8:2.5,kid:i>0,shirt:i===0?'#6b7a8f':CC[i],pants:'#3d4555',arms:'reachR',mouth:'big',view:'right',pig:i%2===0})});
+  const u=t*4,i=Math.min(3,Math.floor(u)),p=ez(u-i);const hx=lerp(xs[i]+80,xs[i+1]-60,p),hy=520-Math.sin(p*Math.PI)*140;
+  s+=heartP(hx,hy,2.4+Math.sin(t*30)*0.15);
+  return cam(s,{z:1.02});
+};
+SK.penalty=t=>{
+  let s=classroomBg()+R(560,40,480,100,'#1c1a24',16)+T(800,110,'벌칙 GAME',62,'#f5c542','font-style="italic"');
+  const ph=t<0.4?0:t<0.7?1:2;
+  s+=person({x:520,y:1080,s:3.6,kid:true,shirt:'#c0405a',arms:ph===0?(Math.floor(t*20)%2?'up':'chest'):'reachR',mouth:'big',view:'right',pig:true});
+  s+=person({x:1080,y:1080,s:3.6,kid:true,shirt:'#2f3a52',arms:ph===0?(Math.floor(t*20)%2?'up':'chest'):'chest',mouth:ph===2?'o':'big',view:'left',eyes:ph===2?'down':undefined});
+  if(ph===0)s+=T(800,420,['가위!','바위!','보!'][Math.min(2,Math.floor(t/0.4*3))],80,CHR);
+  if(ph>=1)s+=hand(lerp(760,880,ph===2?1:ez(seg(t,0.4,0.7))),430,1.5,-80,'#c0405a');
+  if(ph===2)s+=T(1080,330,'딱!',80,CHR)+Ci(1050,450,30,'#ffd0d0','opacity=".8"');
+  return cam(s,{z:ph===2?1.08:1.02,x:ph===2?Math.sin(t*200)*6:0});
+};
+SK.laugh=t=>{
+  let s=classroomBg();
+  for(let i=0;i<5;i++)s+=person({x:360+i*220,y:1000+(i%2)*20,s:2.8,kid:true,shirt:[CHR,'#2f3a52','#f5c542','#5b9bd5','#6fbf73'][i],arms:i%2?'chest':'up',mouth:'big',tilt:Math.sin(t*6+i)*10,blush:true,pig:i%2===0});
+  for(let i=0;i<24;i++){const x=(i*173)%W,y=((i*97)+t*300)%800+60;s+=R(x,y,14,24,CC[i%5],3,`transform="rotate(${(i*47+t*200)%360} ${x} ${y})"`)}
+  return cam(s,{z:lerp(1,1.05,t)});
+};
+function pairBg(){return classroomBg()+R(380,760,840,28,'#c9925c',4)+R(400,788,14,112,'#7d8796')+R(1186,788,14,112,'#7d8796')}
+SK.pair=t=>{let s=pairBg();s+=person({x:640,y:1090,s:4.0,kid:true,shirt:'#c0405a',arms:'chest',mouth:'big',view:'right',pig:true,blush:true})+person({x:960,y:1090,s:4.0,kid:true,shirt:'#2f3a52',arms:'chest',mouth:'big',view:'left',blush:true});return cam(s,{z:lerp(1,1.04,t)})};
+SK.leave=t=>{const p=ez(seg(t,0.15,0.55));let s=pairBg();s+=person({x:640,y:1090,s:4.0,kid:true,shirt:'#c0405a',arms:'chest',mouth:t>0.55?'sad':'smile',view:'right',pig:true})+person({x:lerp(960,1900,p),y:1090,s:4.0,kid:true,shirt:'#2f3a52',arms:'down',mouth:'smile',view:'right',walk:t*30});if(t>0.6)s+=T(1000,400,'?',90,'#8a7a70');return cam(s,{z:1.03})};
+SK.empty3=t=>{
+  const k=Math.min(2,Math.floor(t*3));let s;
+  if(k===0){s=pairBg()+R(900,640,180,20,'#8a96a8',4)+L(920,660,920,760,'#7d8796',8)+L(1060,660,1060,760,'#7d8796',8)}
+  else if(k===1){s=R(0,0,W,H,'#e9e2d4')+shoeCubby(260,140,9,6,(r,c)=>r===3&&c===5)}
+  else{s=lockerWall(1,'')}
+  s+=tr(1240,200,`${R(-180,-60,360,120,'none',16,`stroke="${CHR}" stroke-width="10"`)}${T(0,26,'부족해요',64,CHR)}`,1,-8);
+  return cam(s,{z:1.06-((t*3)%1)*0.04});
+};
+SK.back=t=>{
+  const p=ez(seg(t,0,0.3));let s=pairBg();
+  s+=person({x:640,y:1090,s:4.0,kid:true,shirt:'#c0405a',arms:t>0.35?'reachR':'chest',mouth:'big',view:'right',pig:true,blush:true});
+  s+=person({x:lerp(1900,960,p),y:1090,s:4.0,kid:true,shirt:'#2f3a52',arms:t>0.35?'reachL':'down',mouth:'big',view:'left',blush:true});
+  if(t>0.35&&t<0.6)s+=Ci(800,560,80+(t-0.35)*400,'url(#gGlow)')+T(800,330,'짝!',80,CHR);
+  return cam(s,{z:t>0.35?1.06:1.02});
+};
+SK.future=t=>{
+  let s=skWall('#e9f2fb','#cfdcea');
+  s+=person({x:800,y:1000,s:3.6,kid:true,shirt:'#2f3a52',arms:'sign',mouth:'smile',blush:true});
+  s+=R(620,640,360,210,'#ffffff',10,'stroke="#c9c2b6" stroke-width="4"')+T(800,710,'내 꿈은',38,'#5a4a3a')+T(800,780,'???',54,CHR);
+  const jobs=['선생님','과학자','요리사','크리에이터'],j=Math.min(3,Math.floor(t*4));
+  [[1080,330,26],[1140,260,36]].forEach(([x,y,r])=>s+=Ci(x,y,r,'#ffffff','stroke="#c9c2b6" stroke-width="3"'));
+  s+=El(1330,190,230,130,'#ffffff','stroke="#c9c2b6" stroke-width="4"')+person({x:1270,y:290,s:0.95,kid:false,shirt:['#6b7a8f','#ffffff','#ffffff',CHR][j],mouth:'big'})+T(1400,210,jobs[j],36,'#3a2a2c');
+  return cam(s,{z:lerp(1,1.05,t)});
+};
+SK.groupPhoto=t=>{
+  const k=Math.min(4,Math.floor(t*5)),p=(t*5)%1;
+  let s=playground(100);
+  s+=crowd(800,960,9,3,1.7,classMix(k),{arms:i=>p>0.5?'cheek':'down',mouth:'big',blush:true});
+  s+=R(40,40,240,86,CC[k],18)+T(160,100,CN[k]+' 찰칵',44,'#fff');
+  if(p<0.5)s+=T(800,330,['하나','둘','셋'][Math.min(2,Math.floor(p*6))],80,'#ffffff','stroke="#3a2a2c" stroke-width="3"');
+  else s+=T(800,330,'사쿠란보~!',80,CHR,'stroke="#fff" stroke-width="3"');
+  s+=viewfinder()+shutter(p,0.55);
+  return s;
+};
+SK.board=t=>{
+  let s=classroomBg();
+  const msg='졸업 축하해요 ♥',n=Math.floor(msg.length*ez(seg(t,0.05,0.85)));
+  s+=T(1140,350,msg.slice(0,n),66,'#f4f0e6','',"Gowun Batang, serif");
+  s+=person({x:1000,y:1080,s:3.1,kid:true,shirt:'#f5c542',arms:'reachR',view:'back',pig:true})+person({x:1360,y:1100,s:3.2,kid:true,shirt:'#5b9bd5',arms:'up',view:'back'});
+  return cam(s,{z:lerp(1.08,1,t)});
+};
+SK.shoes=t=>{
+  let s=R(0,0,W,H,'#e9e2d4')+shoeCubby(120,120,11,4,(r,c)=>r===2&&c===5&&t>0.3)+R(0,520,W,380,'#cdbb9c');
+  const p=ez(seg(t,0.1,0.5));
+  s+=tr(lerp(840,820,p),lerp(390,700,p),El(0,0,60,26,'#f4f1ea')+R(-50,-26,100,20,'#5b9bd5',8),1.2);
+  s+=L(700,200,700,760,'#2f3a52',60)+L(900,200,900,760,'#2f3a52',60)+El(700,790,70,30,'#3a3a3a')+El(900,790,70,30,'#3a3a3a');
+  return cam(s,{z:1.02});
+};
+SK.exit=t=>{
+  let s=R(0,0,W,H,'#3a3532')+R(420,90,760,720,'#fff3d6')+Ci(800,420,520,'url(#gGlow)')+R(420,90,760,720,'none',0,'stroke="#5a4a3a" stroke-width="30"');
+  for(let i=0;i<3;i++){const d=seg(t,i*0.15,0.9);s+=person({x:640+i*160,y:lerp(1000,760,d),s:lerp(2.8,1.8,d),kid:true,shirt:'#3a3532',pants:'#2a2624',hair:'#2a2220',view:'back',walk:t*30+i,bag:'#2a2624'})}
+  return cam(s,{z:lerp(1,1.08,t)});
+};
+SK.gateBye=t=>{
+  let s=sky('gDusk')+sun(800,420,380)+R(0,620,W,280,'#d9bf98');
+  s+=R(240,300,110,360,'#8d8f96',6)+R(1250,300,110,360,'#8d8f96',6)+R(350,330,900,12,'#6e7178',4);
+  for(let i=0;i<5;i++){const d=seg(t,i*0.08,1);s+=person({x:600+i*100,y:lerp(900,720,d),s:lerp(2.4,1.4,d),kid:true,shirt:'#4a3a3a',view:'back',walk:t*30+i,arms:i===2&&d>0.5?'wave':'down',bag:'#5a4a3a'})}
+  const b=Math.floor(t*12)%2;
+  for(let i=0;i<3;i++)s+=person({x:200+i*80,y:900,s:2.1,kid:true,shirt:['#f6c1c9','#bfe0f5','#fff2b8'][i],arms:(i+b)%2?'wave':'up',mouth:'big',view:'right'});
+  for(let i=0;i<3;i++)s+=person({x:1400-i*80,y:900,s:2.1,kid:true,shirt:['#cfe9c8','#fff2b8','#f6c1c9'][i],arms:(i+b)%2?'up':'wave',mouth:'big',view:'left',pig:true});
+  return cam(s,{z:lerp(1.02,1.08,t)});
+};
+SK.walk=t=>{
+  let s=sky('gDusk')+sun(800,470,360)+`<polygon points="0,900 1600,900 880,560 720,560" fill="#bda889"/>`+R(0,560,W,20,'#c9b496',0,'opacity=".6"');
+  for(let i=0;i<6;i++){const u=((i/6+t*0.25)%1),y=lerp(560,900,u*u),w=lerp(6,40,u*u);s+=R(800-w/2,y,w,lerp(4,30,u*u),'#efe2c9',2)}
+  for(let i=0;i<5;i++){const u=i/5;s+=tree(lerp(560,-200,u),lerp(600,1000,u),lerp(0.4,1.4,u),'#5a4a3e')+tree(lerp(1040,1800,u),lerp(600,1000,u),lerp(0.4,1.4,u),'#5a4a3e')}
+  [[640,'reachR'],[800,'up'],[960,'reachL']].forEach(([x,a],i)=>{s+=person({x,y:960,s:3.0,kid:true,shirt:'#4a3a3a',pants:'#2a2624',view:'back',walk:t*24+i,arms:a,bag:'#3a3030'})});
+  return cam(s,{z:lerp(1,1.05,t)});
+};
+SK.juniors=t=>{
+  let s=sky('gDusk')+sun(800,400,300)+R(0,640,W,260,'#bda889')+G(school(200,660,1200,280),'filter="url(#bl6)" opacity=".7"');
+  [[680,'#f6c1c9',true],[920,'#bfe0f5',false]].forEach(([x,c,pg],i)=>{s+=person({x,y:lerp(980,1040,t),s:3.6,kid:true,shirt:c,walk:t*30+i*2,arms:'down',mouth:'big',view:i?'left':'right',pig:pg})});
+  return cam(s,{z:lerp(1,1.04,t)});
+};
+SK.stop=t=>{
+  let s=sky('gDusk')+R(0,640,W,260,'#bda889')+G(school(200,660,1200,280),'filter="url(#bl6)" opacity=".7"');
+  s+=person({x:680,y:1040,s:3.6,kid:true,shirt:'#f6c1c9',arms:'down',mouth:'o',view:'front',pig:true});
+  s+=person({x:920,y:1040,s:3.6,kid:true,shirt:'#bfe0f5',arms:'down',mouth:t>0.35?'flat':'o',view:t>0.2?'left':'front',eyes:t>0.6?'down':undefined});
+  s=`<g filter="url(#bl3)" opacity="${t<0.1?1:.85}">${s}</g>`+R(0,0,W,H,'#000',0,`opacity="${f(lerp(0,.35,seg(t,0,0.15))*100)/100}"`);
+  if(t<0.3)s+=tr(260,230,`${Ci(0,0,110,'#141414')}${Ci(0,0,36,CHR)}${Ci(0,0,8,'#fff')}${L(40,-120,150,-40,'#ddd',8)}`,1,t*400)+T(560,250,'끼익—',70,'#ffffff');
+  else s+=bubble(800,250,900,110,'잠깐, 오늘부터 진짜 6학년이 없는 거야?',40,'#3a2a2c',1);
+  if(t>0.85)s+=R(0,0,W,H,'#000',0,`opacity="${f(seg(t,0.85,1)*100)/100}"`);
+  return s;
+};
+function roomShot(kind,lab){return t=>{let s=emptyRoom(kind,t);s+=R(1220,700,300,60,'#000',30,'opacity=".45"')+T(1370,742,lab,30,'#fff');return cam(s,{z:lerp(1.08,1,t),x:lerp(-30,30,t)})}}
+function interview(k){return t=>{
+  let s=shelves()+R(980,80,560,640,'#fff6d8')+R(980,80,560,640,'none',0,'stroke="#8a6744" stroke-width="18"')+Ci(1260,380,460,'url(#gGlow)','opacity=".75"')+`<polygon points="980,80 1540,80 900,900 300,900" fill="#fff3c8" opacity=".12"/>`;
+  s+=R(0,780,W,120,'#8a6744');
+  const who=[{shirt:'#2f3a52',pig:false},{shirt:'#c0405a',pig:true}][k];
+  s+=person(Object.assign({x:960,y:1250,s:5.0,kid:true,arms:t>0.5&&k===1?'cheek':'down',mouth:Math.floor(t*14)%2?'big':'smile',view:'right',blush:true},who));
+  s+=dust(t,18);
+  s+=R(160,140,760,90,'#ffffff',16,'opacity=".9"')+T(540,198,['Q. 6학년이 없는 학교, 어떨 것 같아요?','Q. 6학년에게 한마디 해 주세요'][k],32,'#3a2a2c');
+  s+=lowerThird('IBS 일신방송부 ○학년 ○○○',k?'아나운서':'카메라 담당');
+  return cam(s,{z:lerp(1,1.06,t)});
+}}
+SK.allDance=t=>{
+  let s=R(0,0,W,H,'#2a2428')+R(200,100,1200,400,'#7c3141',8)+T(800,250,'졸업을 축하합니다',58,'#f8e6c8','',"Gowun Batang, serif")+R(0,560,W,340,'#b98b58');
+  const b=BT(),mv=moveAt(b);
+  for(let r=2;r>=0;r--)for(let i=0;i<9-r;i++){const x=800+(i-(8-r)/2)*170,y=900-r*80,sc=2.2-r*0.3;s+=kidMove({x,y,s:sc,shirt:['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8','#ffffff'][(i+r)%5],pig:(i+r)%3===1},mv,b)}
+  for(let i=0;i<22;i++){const x=(i*173)%W,y=((i*97)+t*500)%800+40;s+=cherry(x,y,0.35,(i*30+t*300)%360,.8)}
+  s+=moveCard(mv,800,140,0.7);
+  return cam(s,{z:lerp(1.08,1,t)});
+};
+SK.danceTeam=t=>{
+  let s=R(0,0,W,H,'#14111a');
+  for(let i=0;i<4;i++){const x=300+i*330,a=Math.sin(t*8+i)*0.2;s+=`<polygon points="${x},0 ${x+60},0 ${x+260+a*300},900 ${x-140+a*300},900" fill="${[CHR,'#f5c542','#5b9bd5','#f7c8cf'][i]}" opacity=".18"/>`}
+  s+=R(0,700,W,200,'#2a2230');
+  const bi=Math.floor(BT()),P6=['up','vee','reachL','reachR','face','heart','thumb','wave'];
+  for(let i=0;i<6;i++){const x=300+i*200,y=880-(i%2)*30;s+=person({x,y:y-Math.abs(Math.sin((BT()+i*0.5)*Math.PI))*24,s:2.5,kid:true,shirt:['#ffffff','#1c1a24'][i%2],pants:i%2?'#ffffff':'#1c1a24',arms:P6[(bi+i)%P6.length],thumb:30,mouth:'big',pig:i%3===0,tilt:(bi%2?1:-1)*6})}
+  s+=R(40,40,380,80,CHR,18)+T(230,95,'4∼6학년 댄스팀',38,'#fff');
+  return cam(s,{z:1.02+0.03*Math.abs(Math.sin(BT()*Math.PI))});
+};
+SK.lastChorus=t=>{
+  let s=playground(200,{sun:[1300,200,240]});const b=BT(),mv=moveAt(b);
+  for(let r=3;r>=0;r--)for(let i=0;i<13-r;i++){const x=800+(i-(12-r)/2)*120,y=880-r*55,sc=1.5-r*0.18;s+=kidMove({x,y,s:sc,shirt:[...CC,'#ffffff','#f6c1c9'][(i+r)%7],pig:(i+r)%3===1},mv,b)}
+  return cam(s,{z:lerp(1.2,0.98,ez(t)),y:lerp(60,0,t)});
+};
+SK.protect=t=>{
+  let s=playground(200,{sun:[1300,200,240]});const b=Math.floor(t*10)%2;
+  s+=crowd(800,900,11,2,1.5,['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8','#ffffff'],{arms:i=>(i+b)%2?'up':'point',mouth:'big'});
+  for(let i=0;i<4;i++)s+=person({x:500+i*200,y:1120,s:3.2,kid:true,shirt:['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8'][i],arms:'point',mouth:'big',pig:i%2===0,blush:true});
+  if(t>0.1)s+=R(260,150,1080,140,'#ffffff',70,`stroke="${CHR}" stroke-width="8"`)+T(800,248,'우리가 일신초를 지킬게!',66,CHR);
+  return cam(s,{z:lerp(1.1,1.02,ez(t)),x:b?3:-3});
+};
+SK.finale=t=>{
+  let s;
+  if(t<0.45){s=playground(200,{sun:[1300,200,240]})+crowd(800,980,10,3,1.9,['#f6c1c9','#bfe0f5','#fff2b8','#cfe9c8','#ffffff',CHR],{arms:()=>'cheek',mouth:'big',blush:true});s+=T(800,260,'사쿠란보!',120,CHR,'stroke="#fff" stroke-width="5"');s=cam(s,{z:1.04})+shutter(t,0.12)}
+  else{const p=ez(seg(t,0.45,0.7));s=R(0,0,W,H,'#14111a')+sparkles(22,t,'#f7c8cf')+`<g opacity="${f(p*100)/100}">`+cherry(800,300,1.4,0)+T(800,520,'6학년, 졸업을 축하해요!',70,'#fff4f6','',"Gowun Batang, serif")+T(800,600,'우리가 일신초를 지킬게요 · IBS 일신방송부와 후배들',30,'#f7c8cf')+'</g>'}
+  return s;
+};
+
+/* ===================== 사쿠란보 축전: 데이터 ===================== */
+const SKB=60/172*4;
+const SK_OP=24;
+const SK_PARTS={
+ 0:{name:'인트로 · 율동 미리 배우기',sub:'노래 시작 전',scenes:'떼창 가이드 형식',hex:'#f7a8b4',desc:'공연 전에 가수가 관객에게 따라 할 동작을 알려 주는 영상처럼, 방송부원이 후렴 율동 3개(볼에 손, 엄지 돌리기, 어깨 톡톡)를 먼저 알려 주고 후렴 한 번을 같이 연습해요.'},
+ 1:{name:'1장 · 등교길과 6년',sub:'노래 0:00∼0:47',scenes:'등교길 → 6년 → 싸움과 화해 → 세로 3분할',hex:'#ff7a59',desc:'등교길 “졸업 축하해!” 인사로 열고, 가사의 ‘2년’을 손가락 6개로 고쳐 6년을 말해요. 저학년의 다툼과 화해, 세로 3분할 인물 소개가 이어져요.'},
+ 2:{name:'2장 · 6년의 추억',sub:'노래 0:47∼2:31',scenes:'회상 → 반별 율동 → 벌칙 게임 → 빈자리',hex:'#f5c542',desc:'직접 정하지 않은 가사 부분이에요. 회상(화이트 미스트), 반별 후렴 율동, 벌칙 게임, ‘부족해요’ 빈자리 컷으로 채워 봤어요.'},
+ 3:{name:'3장 · 하교길, 그리고 잠깐!',sub:'노래 2:31∼3:06',scenes:'하교길 → 음악 끊김',hex:'#c98a5a',desc:'마지막 후렴 전까지 하교길을 찍다가, ‘우리 둘이’ 가사에서 음악이 뚝 끊기고 후배가 묻습니다. “잠깐, 오늘부터 진짜 6학년이 없는 거야?”'},
+ 4:{name:'4장 · 학교 한 바퀴와 인터뷰',sub:'감성 노래(미정)',scenes:'6학년 교실 → 복도 → 강당 → 시청각실 → 도서관',hex:'#9ab8d8',desc:'다른 감성 노래를 깔고 빈 학교를 한 바퀴 돌아요. 빛이 예쁜 시간에 찍고, 마지막 도서관에서 방송부원 인터뷰를 해요.'},
+ 5:{name:'5장 · 다시 사쿠란보',sub:'노래 3:05∼끝',scenes:'다 같이 율동 → 댄스팀 → 일신초를 지킬게!',hex:'#e0344b',desc:'사쿠란보가 다시 들리면 인트로에서 배운 율동을 다 같이 하고, 댄스팀이 이어받아요. “우리가 일신초를 지킬게!” 다음 “사쿠란보!”로 끝.'}};
+const sb=x=>SK_OP+x;
+const SK_SECS=[
+ {id:'gd',name:'율동 안내',part:0,st:0},{id:'gdp',name:'같이 연습',part:0,st:SK_OP-9*SKB},{id:'ttl',name:'타이틀',part:0,st:SK_OP-SKB},
+ {id:'op',name:'등교길 인사',part:1,st:sb(0)},{id:'six',name:'2년→6년',part:1,st:sb(22.8)},{id:'shy',name:'쑥스러운',part:1,st:sb(29.8)},{id:'fight',name:'싸웠었지',part:1,st:sb(35.3)},{id:'sweet',name:'달콤했던 너와 나',part:1,st:sb(42.2)},
+ {id:'memo',name:'울던 날·자전거',part:2,st:sb(47.5)},{id:'far',name:'저 멀리',part:2,st:sb(55)},{id:'ch2',name:'후렴 · 반별 율동',part:2,st:sb(64.5)},{id:'inst1',name:'간주 · 선생님',part:2,st:sb(75.6)},{id:'v2a',name:'마음 릴레이',part:2,st:sb(89.5)},{id:'game',name:'벌칙 GAME',part:2,st:sb(96.5)},{id:'miss',name:'부족해요',part:2,st:sb(106.5)},{id:'future',name:'미래 상상',part:2,st:sb(125.5)},{id:'ch3',name:'후렴 · 단체 사진',part:2,st:sb(131.5)},
+ {id:'home',name:'하교길',part:3,st:sb(151)},{id:'stop',name:'잠깐!',part:3,st:sb(186.2)},
+ {id:'emo',name:'학교 한 바퀴',part:4,st:sb(186.2)+4},{id:'itv',name:'방송부 인터뷰',part:4,st:sb(186.2)+34},
+ {id:'fin',name:'다시 사쿠란보',part:5,st:sb(185.5)+42*SKB},{id:'dance',name:'댄스팀',part:5,st:sb(199.5)+42*SKB},{id:'last',name:'마지막 후렴',part:5,st:sb(215.5)+42*SKB},{id:'end',name:'일신초를 지킬게',part:5,st:sb(221)+42*SKB}];
+const SK_TECH={1:'율동 가이드 인트로',2:'롱테이크 따라가기',3:'손가락 2→6 · 디졸브',4:'세로 3분할',5:'화이트 미스트 회상',6:'음악 뚝 끊기',7:'빛 좋은 시간 촬영',8:'마디 컷'};
+const SK_SH=[
+ {id:'K01',sec:'gd',w:1.4,scene:'율동 안내',src:MY,title:'방송부원 인사',cap:'방송부원 둘이 “졸업 영상 보기 전에, 율동 3개만!”',place:'방송실 또는 분홍 벽 앞',size:'투샷 · 정면',move:'고정, 아주 느린 줌인',act:'두 명이 마이크를 들고 인사 → 오늘 영상 소개 → 후렴 율동을 같이 하자고 제안',tip:'참고 영상처럼 공연 전 ‘떼창 가이드’ 말투로 밝게. 대사는 짧게 두세 마디면 충분해요.',ref:null,tech:[1],mist:'none',tr:'black',cls:null,d:SK.guide},
+ {id:'K02',sec:'gd',w:1,scene:'율동 안내',src:MY,title:'동작 ① 볼에 손 꽃받침',cap:'동작 ① 두 손으로 볼 꽃받침, 박자마다 고개 갸웃',place:'같은 곳',size:'미디엄 · 정면',move:'고정',act:'두 손을 볼에 대고 박자마다 고개를 좌우로',tip:'화면 왼쪽 위에 동작 번호 카드를 띄워요. 동작마다 2∼3초.',tech:[1],mist:'none',tr:'cut',cls:null,d:skMove(0)},
+ {id:'K03',sec:'gd',w:1,scene:'율동 안내',src:MY,title:'동작 ② 엄지 척, 빙글빙글',cap:'동작 ② 엄지 올리고 빙글빙글 돌리기',place:'같은 곳',size:'미디엄 · 정면',move:'고정',act:'양손 엄지를 올리고 손목을 돌려 원을 그림',tip:'챌린지 영상의 동작 중 쉬운 것만 골랐어요. 저학년도 따라 할 수 있게 천천히.',tech:[1],mist:'none',tr:'cut',cls:null,d:skMove(1)},
+ {id:'K04',sec:'gd',w:1,scene:'율동 안내',src:MY,title:'동작 ③ 어깨 어깨 톡톡',cap:'동작 ③ 팔을 엇갈려 어깨 톡, 어깨 톡',place:'같은 곳',size:'미디엄 · 정면',move:'고정',act:'오른손으로 왼쪽 어깨, 왼손으로 오른쪽 어깨를 박자마다 번갈아 톡',tip:'‘톡!’ 글자를 박자에 맞춰 띄우면 따라 하기 쉬워요.',tech:[1],mist:'none',tr:'cut',cls:null,d:skMove(2)},
+ {id:'K05',sec:'gdp',w:1,scene:'같이 연습',src:MY,title:'후렴 들으며 같이 연습',cap:'후렴을 틀고 후배들과 다 같이 따라 하기',place:'교실 또는 강당',size:'와이드 · 정면',move:'고정, 살짝 뒤로',act:'방송부원 두 명이 앞에서, 후배들이 뒤에서 같은 동작. 한 마디마다 동작이 바뀜',tip:'노래 후렴(약 2:42 부분)을 8마디만 씁니다. 동작은 한 마디(4박)씩 ①→②→③ 순서로 돌려요.',tech:[1,8],mist:'none',tr:'cut',cls:null,d:SK.practice},
+ {id:'K06',sec:'ttl',w:1,scene:'타이틀',title:'타이틀',cap:'검은 화면 → “졸업을 축하해요, 6학년!”',place:'편집',size:'타이틀 카드',move:'—',act:'—',tip:'약 1초. 이 정적 뒤에 노래 첫 음이 시작돼요.',tech:[],mist:'none',tr:'cut',cls:null,d:SK.title},
+ {id:'K07',sec:'op',w:2,scene:'등교길',src:MY,title:'교문 앞 “졸업 축하해!”',cap:'등교하는 6학년에게 후배들이 “졸업 축하해!”',place:'교문 · 아침',size:'와이드 → 푸시인',move:'짐벌로 천천히 앞으로',act:'교문 양쪽에 후배들이 서서 손 흔들며 인사, 6학년이 웃으며 들어옴',tip:'졸업식 날 아침에 실제로 찍으면 표정이 제일 자연스러워요.',tech:[2],mist:'none',tr:'flash',cls:null,d:SK.gateHello},
+ {id:'K08',sec:'op',w:2,scene:'등교길',src:MY,title:'순서지 들고 돌아다니기 · 롱테이크',cap:'졸업식 순서지를 든 학생을 끊지 않고 오래 따라가기',place:'현관 → 복도',size:'미디엄 · 옆에서',move:'옆에서 나란히 걸으며 끊지 않고',act:'순서지를 든 학생이 복도를 걸으며 만나는 사람마다 “졸업 축하~!”',tip:'컷 없이 10초 이상 따라가는 게 포인트예요. 마주치는 학생·선생님을 미리 정해 두면 한 번에 찍혀요.',tech:[2],mist:'none',tr:'cut',cls:null,d:SK.pamphlet},
+ {id:'K09',sec:'six',w:1.3,scene:'2년→6년',src:MY,title:'손가락 2 → 6',cap:'가사의 ‘2년’에 브이 → 고개 젓고 손가락 6개 “6년!”',place:'운동장 또는 교실 창가',size:'클로즈업',move:'고정, 느린 줌인',act:'브이(2)를 내밀다가 고개를 젓고, 한 손 다섯 + 한 손 하나로 6을 만들어 보여 줌',tip:'실제 가사는 ‘2년’이에요. 그래서 2를 6으로 고치는 장난으로 바꿨어요. 6이 나오는 순간 ‘6년!’ 자막.',tech:[3],mist:'none',tr:'cut',cls:null,d:SK.fingers},
+ {id:'K10',sec:'six',w:1,scene:'2년→6년',src:MY,title:'디졸브 → 1학년 입학식',cap:'디졸브로 6년 전 입학식 사진',place:'사진(앨범)',size:'인서트',move:'느린 줌아웃',act:'6학년의 1학년 입학식 사진',tip:'디졸브(겹쳐 사라지기)로 넘어가요. 회상이라 화이트 미스트.',tech:[3,5],mist:'white',tr:'fade',cls:null,d:SK.firstGrade},
+ {id:'K11',sec:'shy',w:1,scene:'쑥스러운',title:'쑥스러운 6학년',cap:'졸업 사진 찍듯 카메라 앞에 서자 얼굴 가리고 웃음',place:'시청각실(단색 벽)',size:'바스트 · 정면',move:'고정',act:'정자세 → 쑥스러워 얼굴 가림 → 터지는 웃음 → 찰칵',tip:'‘부끄럽고 쑥스럽다’는 가사에 맞춘 제안이에요. 셔터 소리를 효과음으로.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.shy},
+ {id:'K12',sec:'fight',w:1,scene:'싸웠었지',src:MY,title:'저학년 다툼 → 등 돌리기',cap:'장소·인물 바꿔 저학년 둘이 툭툭 → 등 돌리고 “흥!”',place:'도서관',size:'투샷 · 정면',move:'고정, 살짝 흔들림',act:'장난스럽게 서로 밀다가 팔짱 끼고 등 돌림',tip:'C0056 영상처럼 장난스럽게. 진짜 싸움처럼 보이지 않게 웃음을 참는 정도로.',tech:[8],mist:'none',tr:'flash',cls:null,d:SK.fight},
+ {id:'K13',sec:'fight',w:1,scene:'싸웠었지',src:MY,title:'서로 쳐다보고 하트',cap:'슬쩍 돌아보고 → 머리 위 하트 → 포옹',place:'도서관',size:'투샷 → 푸시인',move:'천천히 앞으로',act:'곁눈질 → 눈 마주침 → 두 팔로 하트 → 안아 줌',tip:'하트가 나오는 순간을 마디 첫 박에 맞추면 귀여움이 두 배.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.makeup},
+ {id:'K14',sec:'sweet',w:1,scene:'달콤했던 너와 나',title:'추억이 꽉 찬 사물함',cap:'사물함을 열자 추억 물건이 쏟아짐',place:'복도 사물함',size:'미디엄',move:'고정 → 푸시인',act:'사물함 문을 열면 사진·상장·리코더가 와르르',tip:'‘추억이 꽉 차’ 가사에 맞춘 제안이에요. 약 2.5초.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.locker},
+ {id:'K15',sec:'sweet',w:1,scene:'달콤했던 너와 나',src:MY,title:'세로 3분할 인물 소개',cap:'세로 세 칸이 한 칸씩 쾅! 쾅! 쾅!',place:'도서관(단색 배경)',size:'세로 3분할 · 바스트',move:'칸마다 위아래로 밀려 들어옴',act:'세 명이 한 명씩 포즈(브이, 볼 꽃받침, 엄지)',tip:'C0057·C0058 같은 세로 구도로 한 명씩 찍어서 편집에서 3칸으로 붙여요. 애니 오프닝처럼 칸이 들어올 때 화면이 살짝 흔들리면 좋아요.',tech:[4],mist:'none',tr:'flash',cls:null,d:SK.split3},
+ {id:'K16',sec:'memo',w:1,scene:'울던 날·자전거',title:'운동회에서 울던 날',cap:'회상: 계주에서 지고 울던 날, 친구가 토닥',place:'운동장(재연) 또는 옛 사진',size:'투샷',move:'고정',act:'울음 → 친구가 어깨 토닥',tip:'실제 운동회 사진·영상이 있으면 그걸 쓰는 게 제일 좋아요. 회상은 화이트 미스트.',tech:[5],mist:'white',tr:'fade',cls:null,d:SK.cry},
+ {id:'K17',sec:'memo',w:1,scene:'울던 날·자전거',title:'자전거 여행 · 체험학습',cap:'회상: 자전거 · 체험학습 길',place:'옛 사진·영상',size:'와이드',move:'옆으로 흐르기',act:'친구들과 신나게 달리는 모습',tip:'가사 속 ‘자전거 여행’ 자리예요. 학교 행사 사진으로 대신해도 돼요.',tech:[5],mist:'white',tr:'fade',cls:null,d:SK.trip},
+ {id:'K18',sec:'memo',w:1,scene:'울던 날·자전거',title:'문집을 덮으면 사진이 와르르',cap:'졸업 문집을 덮는 순간 사진이 넘쳐 쏟아짐',place:'책상 위(탑뷰)',size:'탑뷰 인서트',move:'고정',act:'문집을 덮음 → 사진이 사방으로',tip:'‘글로는 다 담을 수 없어’ 자리. 사진을 위에서 뿌려 찍고 거꾸로 재생해도 재밌어요.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.album},
+ {id:'K19',sec:'far',w:1,scene:'저 멀리',title:'환하게 웃는 6학년',cap:'노을 역광 속 6학년의 웃는 얼굴',place:'운동장 · 오후',size:'클로즈업 · 역광',move:'느린 줌인',act:'카메라를 보고 활짝 웃음',tip:'해를 등지게 세우면 머리카락에 빛이 생겨요.',tech:[7],mist:'black',tr:'cut',cls:null,d:SK.smile},
+ {id:'K20',sec:'far',w:1,scene:'저 멀리',title:'손 망원경으로 저 멀리',cap:'후배의 손 망원경 시점 → 멀리서 손 흔드는 6학년',place:'운동장 끝',size:'시점 샷(POV)',move:'원 안에서 줌인',act:'손을 말아 망원경 → 멀리 6학년들이 손 흔듦',tip:'편집에서 동그란 마스크를 씌우면 끝. ‘저 멀리 보이는’ 가사 자리.',tech:[8],mist:'none',tr:'iris',cls:null,d:SK.scope},
+ {id:'K21',sec:'ch2',w:1,scene:'후렴 · 반별 율동',title:'6-1 · 6-2 후렴 율동',cap:'인트로에서 배운 율동을 6-1, 6-2가 두 줄씩',place:'각 반 교실',size:'와이드 · 칠판 정면',move:'고정',act:'반 전체가 후렴 동작 ①②③',tip:'반마다 같은 구도(칠판 정면)로 찍으면 이어 붙였을 때 깔끔해요.',tech:[1,8],mist:'none',tr:'flash',cls:null,d:classDance([0,1])},
+ {id:'K22',sec:'ch2',w:1,scene:'후렴 · 반별 율동',title:'6-3 · 6-4 후렴 율동',cap:'6-3, 6-4가 이어받기',place:'각 반 교실',size:'와이드',move:'고정',act:'반 전체가 후렴 동작',tip:'반이 바뀌는 지점을 마디 첫 박에.',tech:[1,8],mist:'none',tr:'flash',cls:null,d:classDance([2,3])},
+ {id:'K23',sec:'inst1',w:1,scene:'간주 · 선생님',title:'6-5 후렴 율동',cap:'간주에서 6-5가 마무리',place:'6-5 교실',size:'와이드',move:'고정',act:'반 전체가 동작 → 다 같이 손 흔들기',tip:'간주 앞부분이에요.',tech:[1,8],mist:'none',tr:'flash',cls:null,d:classDance([4])},
+ {id:'K24',sec:'inst1',w:1.6,scene:'간주 · 선생님',title:'담임 선생님들 깜짝 율동',cap:'복도에서 담임 선생님들이 같은 율동, 6학년 깜짝',place:'교무실 앞 복도',size:'와이드',move:'고정',act:'선생님 네다섯 분이 아래에서 쑥 올라와 율동',tip:'선생님 섭외가 되면 반응이 제일 큰 장면이에요. 어려우면 6학년 단체 율동으로.',tech:[1],mist:'none',tr:'cut',cls:null,d:SK.teachers},
+ {id:'K25',sec:'v2a',w:1,scene:'마음 릴레이',title:'하트 릴레이',cap:'선생님 → 학생 → 학생, 하트를 건네는 릴레이',place:'교실',size:'와이드 · 옆에서',move:'옆으로 따라가기',act:'종이 하트(또는 손 하트)를 옆 사람에게 차례로',tip:'‘받은 마음, 준 마음’ 가사 자리. 하트를 건네는 타이밍을 박자에.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.heartRelay},
+ {id:'K26',sec:'game',w:1.4,scene:'벌칙 GAME',title:'가위바위보 → 딱!',cap:'가위바위보 지면 딱밤 시늉(진짜로 때리지 않기)',place:'교실',size:'투샷',move:'고정, ‘딱!’에 흔들림',act:'가위바위보 → 진 사람 이마에 딱밤 시늉 → 과장된 리액션',tip:'가사에 ‘벌칙 GAME’이 나와요. 아프지 않게 시늉만, 효과음으로 살려요.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.penalty},
+ {id:'K27',sec:'game',w:1,scene:'벌칙 GAME',title:'다 같이 웃음 슬로모션',cap:'모두 빵 터진 얼굴, 슬로모션 + 색종이',place:'교실',size:'와이드',move:'고정, 슬로모션',act:'다 같이 크게 웃음',tip:'고속 촬영(120fps)으로 찍어 두면 슬로모션이 부드러워요.',tech:[],mist:'none',tr:'cut',cls:null,d:SK.laugh},
+ {id:'K28',sec:'miss',w:1,scene:'부족해요',title:'짝꿍 투샷',cap:'책상에 나란히 앉은 짝꿍',place:'교실',size:'투샷 · 정면',move:'고정',act:'둘이 마주 보고 웃음',tip:'같은 구도로 K28∼K31을 이어 찍어요(삼각대 고정).',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.pair},
+ {id:'K29',sec:'miss',w:1,scene:'부족해요',title:'한 명이 빠지면',cap:'한 명이 쓱 빠지고, 남은 친구가 빈자리를 봄',place:'교실',size:'투샷',move:'고정',act:'오른쪽 친구가 화면 밖으로 → 왼쪽 친구 시무룩',tip:'‘하나라도 빠진다면’ 자리.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.leave},
+ {id:'K30',sec:'miss',w:1.6,scene:'부족해요',title:'부족해요 × 3',cap:'빈 의자 → 빈 신발장 칸 → 빈 사물함, ‘부족해요’ 도장',place:'교실 · 현관 · 복도',size:'인서트 3컷',move:'고정, 박자마다 점프 컷',act:'사람 없이 빈자리만',tip:'‘부족해요’가 반복되는 박자마다 한 컷씩. 졸업 뒤 빈자리를 미리 보여 주는 장면이에요.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.empty3},
+ {id:'K31',sec:'miss',w:1,scene:'부족해요',title:'다시 쓱, 하이파이브',cap:'빠졌던 친구가 쓱 돌아와 하이파이브',place:'교실',size:'투샷',move:'고정',act:'화면 밖에서 돌아와 “짝!” 하이파이브',tip:'‘운명 같은 너와 나’ 자리.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.back},
+ {id:'K32',sec:'future',w:1,scene:'미래 상상',title:'내 꿈은?',cap:'스케치북 “내 꿈은 ???” → 생각 풍선 속 미래 모습',place:'교실',size:'미디엄',move:'고정',act:'스케치북을 들고 웃음, 생각 풍선 속 직업이 바뀜',tip:'‘미래의 모습을 상상’ 가사 자리. 생각 풍선은 편집에서 그림으로.',tech:[],mist:'none',tr:'cut',cls:null,d:SK.future},
+ {id:'K33',sec:'ch3',w:1.3,scene:'후렴 · 단체 사진',title:'반별 단체 사진 찰칵',cap:'하나 둘 셋 “사쿠란보~!” 반마다 찰칵',place:'운동장 · 스탠드',size:'와이드',move:'고정, 셔터마다 플래시',act:'반마다 단체로 볼 꽃받침 포즈',tip:'후렴과 간주 동안 1∼5반을 차례로. 셔터 플래시를 박자에.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.groupPhoto},
+ {id:'K34',sec:'ch3',w:1,scene:'후렴 · 단체 사진',title:'칠판 메시지',cap:'후배들이 6학년 교실 칠판에 축하 메시지',place:'6학년 교실',size:'미디엄 · 뒤에서',move:'고정, 빠르게(타임랩스)',act:'칠판에 “졸업 축하해요 ♥”',tip:'빨리 감기로 쓰면 간주 길이에 맞추기 쉬워요.',tech:[],mist:'none',tr:'cut',cls:null,d:SK.board},
+ {id:'K35',sec:'home',w:1,scene:'하교길',src:MY,title:'실내화 갈아신기',cap:'신발장, 실내화를 넣는 마지막 하교',place:'현관 신발장',size:'인서트 · 낮은 앵글',move:'고정',act:'실내화를 벗어 신발장에 넣음',tip:'빛이 노랗게 들어오는 오후에.',tech:[7],mist:'none',tr:'cut',cls:null,d:SK.shoes},
+ {id:'K36',sec:'home',w:1,scene:'하교길',src:MY,title:'현관 밖 빛 속으로',cap:'현관 밖 밝은 빛 속으로 걸어 나가는 뒷모습',place:'현관',size:'와이드 · 뒤에서',move:'뒤따라가다 멈춤',act:'셋이 나란히 걸어 나감',tip:'밖이 밝고 안이 어두우면 실루엣이 예뻐요.',tech:[7],mist:'black',tr:'cut',cls:null,d:SK.exit},
+ {id:'K37',sec:'home',w:1.3,scene:'하교길',src:MY,title:'교문 배웅',cap:'교문에서 후배들이 손 흔들며 배웅',place:'교문 · 노을',size:'와이드',move:'고정',act:'6학년은 멀어지고, 후배들은 양쪽에서 손 흔듦',tip:'K07(등교길)과 같은 자리에서 반대 방향으로 찍으면 처음과 끝이 맞물려요.',tech:[7],mist:'black',tr:'cut',cls:null,d:SK.gateBye},
+ {id:'K38',sec:'home',w:2,scene:'하교길',src:MY,title:'어깨동무 하굣길',cap:'어깨동무하고 걸어가는 뒷모습, 노을',place:'학교 앞 길',size:'와이드 · 뒤에서',move:'뒤따라 걷기(롱테이크)',act:'셋이 어깨동무로 천천히',tip:'해 지기 30분 전이 가장 예뻐요.',tech:[2,7],mist:'black',tr:'cut',cls:null,d:SK.walk},
+ {id:'K39',sec:'home',w:1,scene:'하교길',src:MY,title:'걸어오는 후배 둘',cap:'배웅을 마친 후배 둘이 수다 떨며 걸어옴',place:'학교 앞 길',size:'투샷 · 앞에서',move:'뒤로 걸으며',act:'웃으며 걷다가…',tip:'다음 컷에서 음악이 끊기니, 마지막 걸음을 ‘우리 둘이’ 가사 직전에.',tech:[7],mist:'black',tr:'cut',cls:null,d:SK.juniors},
+ {id:'K40',sec:'stop',w:1,scene:'잠깐!',src:MY,title:'잠깐!',cap:'‘우리 둘이’에서 음악 뚝(끼익) → “잠깐, 오늘부터 진짜 6학년이 없는 거야?”',place:'학교 앞 길',size:'투샷',move:'정지 화면처럼 멈춤',act:'한 명이 멈춰 서서 깨달음 → 둘이 마주 봄 → 침묵',tip:'레코드 긁히는 효과음 뒤 2∼3초 정적. 이 정적이 다음 감성 파트를 살려요.',tech:[6],mist:'none',tr:'cut',cls:null,d:SK.stop},
+ {id:'K41',sec:'emo',w:1,scene:'학교 한 바퀴',src:MY,title:'6학년 교실',cap:'빈 6학년 교실, 의자가 올려진 책상과 햇빛',place:'6학년 교실',size:'와이드',move:'아주 느린 옆 이동',act:'사람 없음',tip:'여기서부터 감성 노래(미정). 오후 햇빛이 창으로 들어올 때.',tech:[7],mist:'black',tr:'black',cls:null,d:roomShot('class','6학년 교실')},
+ {id:'K42',sec:'emo',w:1,scene:'학교 한 바퀴',src:MY,title:'복도',cap:'끝이 밝게 빛나는 빈 복도',place:'6학년 복도',size:'와이드 · 정면',move:'천천히 앞으로',act:'사람 없음',tip:'복도 끝 창문 빛을 향해 걸어가듯.',tech:[7],mist:'black',tr:'fade',cls:null,d:roomShot('hall','복도')},
+ {id:'K43',sec:'emo',w:1,scene:'학교 한 바퀴',src:MY,title:'강당',cap:'졸업식을 마친 빈 강당 무대',place:'강당',size:'와이드',move:'느린 줌아웃',act:'사람 없음',tip:'무대 조명 하나만 켜면 분위기가 살아요.',tech:[7],mist:'black',tr:'fade',cls:null,d:roomShot('gym','강당')},
+ {id:'K44',sec:'emo',w:1,scene:'학교 한 바퀴',src:MY,title:'시청각실',cap:'빈 객석과 스크린의 시청각실',place:'시청각실',size:'와이드',move:'느린 옆 이동',act:'사람 없음',tip:'스크린에 방송부 로고를 띄워 두면 좋아요.',tech:[7],mist:'black',tr:'fade',cls:null,d:roomShot('av','시청각실')},
+ {id:'K45',sec:'emo',w:1.4,scene:'학교 한 바퀴',src:MY,title:'도서관',cap:'창가 빛과 먼지가 반짝이는 도서관',place:'도서관 창가',size:'와이드 · 역광',move:'아주 느린 푸시인',act:'사람 없음',tip:'빛이 이쁠 때. 창을 마주 보고 찍으면 빛줄기가 보여요.',tech:[7],mist:'black',tr:'fade',cls:null,d:roomShot('lib','도서관')},
+ {id:'K46',sec:'itv',w:1,scene:'방송부 인터뷰',src:MY,title:'방송부원 인터뷰 ①',cap:'도서관 창가, 인터뷰하듯 방송부원',place:'도서관 창가',size:'바스트 · 3/4 측면',move:'고정, 느린 줌인',act:'질문 자막에 답하기',tip:'질문은 화면 밖에서 하고, 학생은 묻는 사람을 보며 답해요. 자막 예: “6학년이 없는 학교, 어떨 것 같아요?”',tech:[7],mist:'black',tr:'black',cls:null,d:interview(0)},
+ {id:'K47',sec:'itv',w:1,scene:'방송부 인터뷰',src:MY,title:'방송부원 인터뷰 ②',cap:'다른 방송부원, 6학년에게 한마디',place:'도서관 창가',size:'바스트 · 3/4 측면',move:'고정',act:'웃다가 울컥, 한마디',tip:'여러 명을 찍어 두고 가장 좋은 대답만 골라 이어 붙여요.',tech:[7],mist:'black',tr:'cut',cls:null,d:interview(1)},
+ {id:'K48',sec:'fin',w:1,scene:'다시 사쿠란보',src:MY,title:'사쿠란보 다시! 다 같이 율동',cap:'사쿠란보가 다시 들리고, 인트로에서 배운 율동을 다 같이',place:'강당',size:'와이드',move:'느린 줌아웃',act:'후배들 전체가 동작 ①②③',tip:'인트로의 ‘율동 미리 배우기’가 여기서 보답받아요. 노래 3:05쯤 마지막 후렴부터 다시 틀어요.',tech:[1,8],mist:'none',tr:'flash',cls:null,d:SK.allDance},
+ {id:'K49',sec:'dance',w:1,scene:'댄스팀',src:MY,title:'4∼6학년 댄스팀',cap:'춤 잘 추는 4∼6학년 댄스팀이 이어받기',place:'강당 무대 · 조명',size:'풀샷',move:'고정, 박자마다 살짝 줌',act:'챌린지 안무 또는 자유 안무',tip:'댄스팀을 못 구하면 K48 율동을 이어 가도 돼요.',tech:[8],mist:'none',tr:'flash',cls:null,d:SK.danceTeam},
+ {id:'K50',sec:'last',w:1,scene:'마지막 후렴',src:MY,title:'전체 율동, 크게',cap:'운동장 전체 율동을 멀리서 크게',place:'운동장(2층 창문 또는 스탠드에서)',size:'익스트림 와이드',move:'높은 곳에서 줌아웃',act:'전원 같은 동작',tip:'높은 곳에서 찍으면 사람 수가 많아 보여요.',tech:[8],mist:'none',tr:'cut',cls:null,d:SK.lastChorus},
+ {id:'K51',sec:'end',w:1,scene:'일신초를 지킬게',src:MY,title:'“우리가 일신초를 지킬게!”',cap:'후배들 다 같이 “우리가 일신초를 지킬게!”',place:'운동장',size:'와이드 → 앞줄',move:'고정',act:'앞줄 넷이 카메라를 가리키며 외침, 뒤는 손 들고 환호',tip:'노래 끝부분(간주)에서 음악 소리를 조금 줄이고 외쳐요.',tech:[],mist:'none',tr:'cut',cls:null,d:SK.protect},
+ {id:'K52',sec:'end',w:1.4,scene:'일신초를 지킬게',src:MY,title:'사쿠란보! · 엔딩',cap:'다 같이 “사쿠란보!” 볼 꽃받침 → 엔딩 화면',place:'운동장 → 편집',size:'와이드 → 타이틀',move:'고정',act:'마지막 박에 볼 꽃받침 포즈로 멈춤',tip:'노래 마지막 음에 맞춰 “사쿠란보!” 외치고 정지 화면 → 엔딩.',tech:[1],mist:'none',tr:'cut',cls:null,d:SK.finale}
+];
+const SK_TECHDOC=[
+ {n:1,shots:'K01∼K05, K21∼K24, K48',how:'공연 전 떼창 가이드처럼 방송부원이 동작 3개를 먼저 알려 줘요. ① 두 손 볼 꽃받침 ② 엄지 올리고 빙글빙글 ③ 팔 엇갈려 어깨 톡톡. 챌린지 안무 중 쉬운 것만.',edit:'동작 번호 카드를 화면에 띄워요. 같이 연습은 후렴 8마디, 한 마디(4박)씩 ①→②→③. 마지막 파트에서 같은 율동이 다시 나와요.'},
+ {n:2,shots:'K08, K38',how:'짐벌이나 손으로 안정되게 들고 인물 옆·뒤를 끊지 않고 따라가요. 미리 동선을 정하고 마주칠 사람을 배치.',edit:'컷 없이 길게 쓰는 게 포인트. 흔들림이 크면 편집 프로그램의 손떨림 보정.'},
+ {n:3,shots:'K09 → K10',how:'실제 가사는 ‘2년’이에요. 브이(2)를 내밀다 고개를 젓고 6을 만들어 ‘6년!’으로 고쳐요.',edit:'6이 나오는 순간 ‘6년!’ 자막 → 디졸브(약 0.6초)로 1학년 입학식 사진.'},
+ {n:4,shots:'K15',how:'세 명을 같은 배경에서 세로 구도로 한 명씩 찍어요(C0057·C0058처럼).',edit:'화면을 세로 3칸으로 나눠 한 칸씩 위아래로 밀려 들어오게. 칸이 닫힐 때 하얗게 번쩍 + 살짝 흔들림. 칸에 학년·이름 세로 자막.'},
+ {n:5,shots:'K10, K16, K17',how:'옛 사진·영상이 있으면 그대로 쓰고, 없으면 재연해요.',edit:'회상 장면에만 화이트 미스트(필터 또는 글로우 효과). 지금 장면과 구분돼요.'},
+ {n:6,shots:'K40',how:'‘우리 둘이’ 가사가 시작되는 순간 멈춰 선 장면을 찍어요.',edit:'음악을 뚝 끊고 레코드 긁히는 효과음 → 대사 → 2∼3초 정적 → 감성 노래.'},
+ {n:7,shots:'K19, K35∼K47',how:'해 지기 1시간 전쯤, 빛이 낮게 들어올 때. 창을 마주 보거나 해를 등지게 세워요.',edit:'블랙 미스트로 빛을 부드럽게. 빈 공간 컷은 천천히 움직여 2∼6초씩.'},
+ {n:8,shots:'전체',how:'사쿠란보는 약 172 BPM(소리 분석 추정값), 4/4박자로 한 마디가 약 1.4초예요(계산값).',edit:'컷을 마디 첫 박에서 자르면 화면이 노래와 딱 붙어요. 음원을 불러오면 박자를 다시 찾아 맞춰요.'}
+];
+const SK_PLAN=[
+ ['방송실·분홍 벽','K01∼K05','아무 때','방송부원 2명, 후배 10명 안팎','마이크 소품, 동작 번호 카드'],
+ ['교문·현관·복도','K07 K08 K35∼K37','졸업식 날 아침 / 오후','6학년, 후배 8명 안팎, 순서지 든 학생 1명','졸업식 순서지'],
+ ['도서관','K12 K13 K15 K45∼K47','오후(창가 빛)','저학년 2명, 세로 3분할 3명, 방송부 인터뷰 2명 이상','단색 천(배경용)'],
+ ['각 반 교실','K21∼K23 K25∼K32 K34','수업 없는 시간','반별 전원, 짝꿍 2명, 벌칙 게임 2명','종이 하트, 스케치북, 색종이'],
+ ['교무실 앞 복도','K24','쉬는 시간','담임 선생님 4∼5분','—'],
+ ['운동장·학교 앞 길','K09 K19 K20 K33 K38∼K40 K50∼K52','노을 무렵','6학년, 후배 전체','—'],
+ ['강당·시청각실','K11 K41∼K44 K48 K49','조명 켜고','댄스팀 4∼6명, 후배 전체','블루투스 스피커']
+];
+const SK_CAST=['방송부원 진행 2명 · K01∼K05','순서지 든 학생 1명 · K08','손가락 6 학생 1명 · K09','저학년 2명 · K12 K13','세로 3분할 3명 · K15','짝꿍 2명 · K28∼K31','담임 선생님 4∼5분 · K24','방송부원 인터뷰 2명 이상 · K46 K47','4∼6학년 댄스팀 4∼6명 · K49','후배 전체 · K48 K50∼K52'];
+const SK_PROPS=['소품 마이크 2개','동작 번호 카드 ①②③(또는 편집 자막)','졸업식 순서지','1학년 입학식 사진 · 운동회·체험학습 사진','졸업 문집','종이 하트','스케치북','블루투스 스피커','단색 천(세로 3분할 배경)','출연 학생 초상권 동의서'];
+
 /* ===================== 프로젝트 ===================== */
 const PROJ={
  bc:{id:'bc',hash:'broadcast',PARTS:BC_PARTS,SECS:BC_SECS,TECH:BC_TECH,SH:BC_SH,TECHDOC:BC_TECHDOC,PLAN:BC_PLAN,CAST:BC_CAST,PROPS:BC_PROPS,
@@ -1212,7 +1699,24 @@ const PROJ={
   subNote:'가사를 아래 칸에 붙여 넣으면, 노래가 나오는 구간(보컬 도입∼1절, 2절, 엔딩)에 맞춰 줄마다 자동으로 배치돼요. 한국어 가사는 흰색으로 아래 레터박스 안에 나와요. 간주 자리에 ● ● ● 줄을 넣어 두면 그 기준으로 나눠요. 붙여 넣은 가사는 이 브라우저에만 저장돼요.',
   footer:'<div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의와 크레딧의 학생 이름 노출 범위도 학교 방침에 따라 정해 주세요.</div><div>참고 자료</div><ul><li><a href="https://songbpm.com/@muhangwedo/geudaeege-daesang-Uawb2-0WzB">그대에게(대상) · songbpm</a> · 템포·길이·박자</li><li><a href="https://tunebat.com/Info/-/4gQ7srPJ9a7usmz0YFzZuu">그대에게(대상) · tunebat</a> · 템포·길이</li><li><a href="https://www.youtube.com/watch?v=fuN2YOQGZe4">(1988) 무한궤도 - 그대에게 [싱크가사]</a> · 구간 시간 측정</li><li><a href="https://encykorea.aks.ac.kr/Article/E0014887">한국민족문화대백과 · 대학가요제</a> · 1988년 제12회 대상곡</li></ul>',
   autoSpans:null,
-  acts:()=>[[preT()+37.5,total]]}
+  acts:()=>[[preT()+37.5,total]]},
+ sk:{id:'sk',hash:'sakuranbo',PARTS:SK_PARTS,SECS:SK_SECS,TECH:SK_TECH,SH:SK_SH,TECHDOC:SK_TECHDOC,PLAN:SK_PLAN,CAST:SK_CAST,PROPS:SK_PROPS,
+  bpm:172,meter:4,total:SK_OP+233.06+42*SKB,offs0:0,hideTech:0,startT:24.5,koWhite:true,songStartId:'op',
+  thumbT:{K01:.6,K05:.5,K06:.8,K07:.5,K08:.3,K09:.75,K11:.5,K12:.75,K13:.6,K14:.7,K15:.9,K18:.7,K20:.6,K24:.5,K25:.4,K26:.9,K29:.75,K30:.2,K31:.45,K33:.7,K34:.8,K40:.6,K48:.5,K51:.5,K52:.3},
+  keys:{secs:'gradConti.sk.secs',beat:'gradConti.sk.beat',lyr:'gradConti.sk.lyr',checks:'gradConti.sk.checks'},
+  eyebrow:'IBS 일신방송부 · 졸업 축하 영상',title:'사쿠란보 졸업 영상 콘티',
+  lede:'최예나 「사쿠란보」로 짠 52컷 콘티예요. 직접 정한 10가지(율동 미리 배우기, 등교길, 2년→6년, 저학년 다툼과 하트, 세로 3분할, 하교길의 “잠깐!”, 학교 한 바퀴, 도서관 인터뷰, 다시 사쿠란보, “일신초를 지킬게!”)는 ★로 표시했고, 정하지 않은 가사 부분(노래 0:47∼2:31)은 제가 채운 제안이에요. 노래가 중간에 끊기고 감성 노래가 들어가는 구성이라, 미리보기도 그 자리에서는 음악 없이 흘러가요.',
+  chips:'<span class="chip">전체 약 5:16</span><span class="chip">사쿠란보 3:53 · 약 172 BPM(추정) · 4/4박자 · 1마디 ≈ 1.4초</span><span class="chip warn">★ 직접 짠 콘티</span><span class="chip">감성 노래 · 미정</span>',
+  tempText:'노래 쪽 구간 시간은 가사 영상 기준 추정값(±1초). 음원을 불러와 확인해 주세요',
+  syncNote:'노래는 세 번 나눠 들려요. ① 인트로 연습: 후렴 한 번(노래 약 2:42부터 8마디) ② 본편: 노래 0:00부터 ‘우리 둘이’ 가사(약 3:06)에서 뚝 끊김 ③ 마지막: 같은 가사(약 3:05)부터 끝까지. 그 사이(잠깐!, 학교 한 바퀴, 인터뷰)는 감성 노래 자리라 미리보기에서는 소리 없이 흘러가요. 구간 시간은 가사 영상의 자막이 바뀌는 시점을 재서 넣은 추정값이고, 172 BPM은 음원 소리 크기 변화로 잰 추정값이에요(원곡 오츠카 아이 버전은 약 170 BPM). 음원을 불러오면 박자를 다시 찾아요.',
+  sbTitle:'콘티 52컷',sbNote:'★ 표시는 직접 정한 장면이에요. 그림을 누르면 그 컷부터 미리보기가 재생돼요. 학생 영상(C0056∼C0058)은 페이지에 넣지 않고 구도만 그림으로 옮겼어요.',
+  techTitle:'기법 8가지, 이렇게 찍어요',techNote:'K번호는 콘티 컷 번호예요. 노래 시간은 모두 추정값이라 실제 편집에서 마디 첫 박에 맞춰 주세요.',
+  subNote:'가사를 아래 칸에 붙여 넣으면, 노래가 나오는 두 구간(본편, 마지막 후렴)에 고르게 배치돼요. 더 정확히 맞추려면 음원을 불러온 뒤 탭 싱크로 줄마다 눌러 주세요. 한국어 가사는 흰색으로 아래 레터박스 안에 나와요. 붙여 넣은 가사는 이 브라우저에만 저장돼요.',
+  footer:'<div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의와 선생님 출연 동의도 함께 챙겨 주세요.</div><div>참고 자료</div><ul><li><a href="https://www.youtube.com/watch?v=S5dTQf2y3iA">YENA 사쿠란보 뮤직비디오</a> · 곡 길이</li><li><a href="https://www.youtube.com/watch?v=yfV-UsXPESM">사쿠란보 가사 영상</a> · 구간 시간 측정</li><li><a href="https://remywiki.com/Sakuranbo">원곡 さくらんぼ · RemyWiki</a> · 원곡 템포</li></ul>',
+  autoSpans:null,
+  amap:()=>[[SE('gdp'),SE('ttl'),116*SKB],[SE('op'),SE('stop'),0],[SE('fin'),1e9,185.5]],
+  totalFn:()=>SECS.find(x=>x.id==='fin').st+(233.06-185.5),
+  acts:()=>[[SE('op')+0.5,SE('stop')],[SE('fin'),total-12]]}
 };
 
 /* ===================== 상태 ===================== */
@@ -1223,6 +1727,9 @@ let total=250, cur=0, playing=false, lastTs=null, hasAudio=false, filterMode='au
 let BPM=147, OFFS=0, SNAP='bar', CLICK=false, actx=null, lastBeat=null;
 const beatLen=()=>60/BPM, barLen=()=>METER*60/BPM;
 function preT(){if(!PJ.songStartId)return 0;const x=SECS.find(q=>q.id===PJ.songStartId);return x?x.st:0}
+function segs(){return PJ.amap?PJ.amap():[[preT(),1e9,0]]}
+function segAt(t){for(const g of segs()){if(t>=g[0]-1e-6&&t<g[1]-1e-6)return g}return null}
+function audAt(t){const g=segAt(t);return g?g[2]+(t-g[0]):null}
 function saveBeat(){try{localStorage.setItem(PJ.keys.beat,JSON.stringify({bpm:BPM,off:OFFS,snap:SNAP}))}catch(e){}}
 function snapT(t,u){return OFFS+Math.round((t-OFFS)/u)*u}
 const audio=document.getElementById('audio');
@@ -1232,6 +1739,7 @@ const fmtD=s=>{const m=Math.floor(s/60),r=(s-m*60);return m+':'+(r<10?'0':'')+(M
 const parseT=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+ +m[2];if(/^\d+(\.\d+)?$/.test(v))return +v;return NaN};
 
 function computeTiming(){
+  if(PJ.totalFn&&!hasAudio)total=PJ.totalFn();
   const unit=SNAP==='bar'?barLen():SNAP==='beat'?beatLen():0;
   const starts=SECS.map((x,i)=>i===0?0:(x.id===PJ.songStartId||!unit?x.st:snapT(x.st,unit)));
   SECS.forEach((sec,i)=>{
@@ -1332,7 +1840,7 @@ function buildTimeline(){
   SH.forEach(s=>{h+=`<div class="tick" style="left:${s.st/total*100}%"><b>${s.id.slice(1)}</b></div>`});
   h+=`<div class="ph" id="ph"></div>`;tl.innerHTML=h;tl.setAttribute('aria-valuemax',Math.round(total));
 }
-function seek(t){cur=clamp(t,0,total-0.001);if(hasAudio){try{const pr=preT();audio.currentTime=Math.max(0,cur-pr);if(cur<pr&&!audio.paused)audio.pause()}catch(e){}}render(true)}
+function seek(t){cur=clamp(t,0,total-0.001);if(hasAudio){try{const a=audAt(cur);if(a!=null)audio.currentTime=Math.max(0,a);else if(!audio.paused)audio.pause()}catch(e){}}render(true)}
 (function(){
   const tl=$('timeline');let drag=false;
   const at=e=>{const r=tl.getBoundingClientRect();return (e.clientX-r.left)/r.width*total};
@@ -1347,12 +1855,15 @@ function tick(acc){try{if(!actx)return;const t0=actx.currentTime,o=actx.createOs
 function ensureCtx(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
 function setPlay(v){lastBeat=null;
   playing=v;$('btnPlay').textContent=v?'❚❚ 정지':'▶ 재생';
-  if(hasAudio){if(v){if(cur>=preT()){audio.currentTime=cur-preT();audio.play().catch(()=>{playing=false;$('btnPlay').textContent='▶ 재생'})}}else audio.pause()}
+  if(hasAudio){if(v){const a=audAt(cur);if(a!=null){audio.currentTime=Math.max(0,a);audio.play().catch(()=>{playing=false;$('btnPlay').textContent='▶ 재생'})}}else audio.pause()}
   lastTs=null;
 }
 function loop(ts){
   if(playing){
-    if(hasAudio){const pr=preT();if(cur<pr-0.01){if(!audio.paused)audio.pause();if(lastTs!=null)cur+=(ts-lastTs)/1000;if(cur>=pr){audio.currentTime=0;audio.play().catch(()=>{})}}else{if(audio.paused&&!audio.ended){audio.currentTime=Math.max(0,cur-pr);audio.play().catch(()=>{})}cur=pr+audio.currentTime}if(audio.ended){playing=false;$('btnPlay').textContent='▶ 재생'}if(cur>=total){cur=total-0.001;setPlay(false)}}
+    if(hasAudio){const g=segAt(cur);
+      if(!g||audio.ended){if(!g&&!audio.paused)audio.pause();if(lastTs!=null)cur+=(ts-lastTs)/1000;const g2=segAt(cur);if(g2&&!g){audio.currentTime=Math.max(0,g2[2]+(cur-g2[0]));audio.play().catch(()=>{})}}
+      else{if(audio.paused){audio.currentTime=Math.max(0,g[2]+(cur-g[0]));audio.play().catch(()=>{})}const nc=g[0]+(audio.currentTime-g[2]);if(nc>=cur-0.5)cur=nc;else if(lastTs!=null)cur+=(ts-lastTs)/1000;if(cur>=g[1]-1e-6){cur=g[1];audio.pause()}}
+      if(cur>=total){cur=total-0.001;setPlay(false)}}
     else{if(lastTs!=null)cur+=(ts-lastTs)/1000;if(cur>=total){cur=total-0.001;setPlay(false)}}
     const bi=Math.floor((cur-OFFS)/beatLen()+1e-6);
     if(CLICK&&lastBeat!==null&&bi!==lastBeat&&bi>=0)tick(((bi%METER)+METER)%METER===0);
@@ -1387,7 +1898,7 @@ $('audioIn').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;audioFile=file;
   try{audio.src=URL.createObjectURL(file)}catch(err){$('audioNote').textContent='이 파일을 열 수 없어요. mp3나 m4a 파일로 다시 시도해 주세요.';return}
   audio.onloadedmetadata=()=>{
-    if(isFinite(audio.duration)&&audio.duration+preT()>SECS[SECS.length-1].st+5){total=preT()+audio.duration;if(PJ.capTotal)total=Math.min(total,PJ.total);hasAudio=true;$('audioNote').textContent=`불러온 음원: ${file.name} (${fmt(total)}). 이제 노래와 함께 재생돼요. 구간이 어긋나면 아래 ‘구간 시간 맞추기’에서 고쳐 주세요.`}
+    const sg=segs(),lg=sg[sg.length-1];if(isFinite(audio.duration)&&lg[0]+audio.duration-lg[2]>SECS[SECS.length-1].st+5){total=lg[0]+audio.duration-lg[2];if(PJ.capTotal)total=Math.min(total,PJ.total);hasAudio=true;$('audioNote').textContent=`불러온 음원: ${file.name} (${fmt(total)}). 이제 노래와 함께 재생돼요. 구간이 어긋나면 아래 ‘구간 시간 맞추기’에서 고쳐 주세요.`}
     else{hasAudio=false;$('audioNote').textContent='음원 길이가 마지막 구간 시작 시간보다 짧아요. 구간 시간을 먼저 고친 뒤 다시 불러와 주세요.';return}
     setPlay(false);refresh();seek(0);detectBeat();
   };
@@ -1505,7 +2016,7 @@ function loadProject(id){
   syncBeatUI();computeTiming();buildShare();buildSubs();buildTimeline();buildSecEditor();buildBoards();updateCardTimes();buildTech();buildPlan();
   seek(PJ.startT);
 }
-function route(){const id=(location.hash||'').replace('#','')==='grade6'?'g6':'bc';if(!booted||PJ.id!==id){booted=true;loadProject(id)}}
+function route(){const h=(location.hash||'').replace('#',''),id=h==='grade6'?'g6':h==='sakuranbo'?'sk':'bc';if(!booted||PJ.id!==id){booted=true;loadProject(id)}}
 window.addEventListener('hashchange',route);
 route();requestAnimationFrame(loop);
 </script>
