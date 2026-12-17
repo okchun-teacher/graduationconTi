@@ -289,6 +289,8 @@ footer ul{margin:0;padding-left:18px}
   </div>
   <div class="ctrl" style="margin-top:14px">
     <button class="btn" id="btnAuto" type="button">구간 기준 자동 배치</button>
+    <label class="tog" for="selSrtMode" id="srtModeWrap">SRT 시간 기준 <select id="selSrtMode"><option value="song">노래 기준(음원 0:00부터)</option><option value="conti">콘티 미리보기 기준</option></select></label>
+    <button class="btn primary" id="btnSrtDl" type="button">SRT 파일 저장</button>
     <button class="btn" id="btnSrt" type="button">SRT 자막 복사</button><span class="note" id="srtMsg" style="margin:0"></span>
   </div>
   <div class="tablewrap" style="margin-top:10px"><table class="subtable" id="subTable"><thead><tr><th>구간</th><th>시간</th><th>자막</th></tr></thead><tbody></tbody></table></div>
@@ -1753,9 +1755,10 @@ const PROJ={
   syncNote:'노래는 세 번 나눠 들려요. ① 인트로 연습: 후렴 한 번(노래 약 2:42부터 8마디) ② 본편: 노래 0:00부터 ‘우리 둘이’ 가사(약 3:06)에서 뚝 끊김 ③ 마지막: 같은 가사(약 3:05)부터 끝까지. 그 사이(잠깐!, 학교 한 바퀴, 인터뷰)는 감성 노래 자리라 미리보기에서는 소리 없이 흘러가요. 구간 시간은 가사 영상의 자막이 바뀌는 시점을 재서 넣은 추정값이고, 172 BPM은 음원 소리 크기 변화로 잰 추정값이에요(원곡 오츠카 아이 버전은 약 170 BPM). 음원을 불러오면 박자를 다시 찾아요.',
   sbTitle:'콘티 53컷',sbNote:'★ 표시는 직접 정한 장면이에요. 그림을 누르면 그 컷부터 미리보기가 재생돼요. 학생 영상(C0056∼C0058)은 페이지에 넣지 않고 구도만 그림으로 옮겼어요.',
   techTitle:'기법 8가지, 이렇게 찍어요',techNote:'K번호는 콘티 컷 번호예요. 노래 시간은 모두 추정값이라 실제 편집에서 마디 첫 박에 맞춰 주세요.',
-  subNote:'가사를 아래 칸에 붙여 넣으면, 노래가 나오는 두 구간(본편, 마지막 후렴)에 고르게 배치돼요. 더 정확히 맞추려면 음원을 불러온 뒤 탭 싱크로 줄마다 눌러 주세요. 한국어 가사는 흰색으로 아래 레터박스 안에 나와요. 붙여 넣은 가사는 이 브라우저에만 저장돼요.',
+  subNote:'가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 누르면 줄마다 노래 속 위치에 맞춰 시간이 들어가요(가사 영상을 재서 넣은 추정값이라 ±1∼2초 어긋날 수 있어요). 괄호만 있는 줄(예: 한 번 더!)을 빼고 34줄일 때 이렇게 맞춰지고, 줄 수가 다르면 고르게 나눠 배치돼요. ‘SRT 파일 저장’을 누르면 프리미어용 .srt가 저장돼요. 노래 기준은 음원을 타임라인 0초에 놓았을 때의 시간, 콘티 기준은 이 미리보기의 시간이에요. 붙여 넣은 가사는 이 브라우저에만 저장되고 페이지에는 올라가지 않아요.',
   footer:'<div>음원을 유튜브 등 외부에 올릴 계획이면 업로드 전에 음원 사용 가능 여부를 꼭 확인하세요. 출연 학생 초상권 동의와 선생님 출연 동의도 함께 챙겨 주세요.</div><div>참고 자료</div><ul><li><a href="https://www.youtube.com/watch?v=S5dTQf2y3iA">YENA 사쿠란보 뮤직비디오</a> · 곡 길이</li><li><a href="https://www.youtube.com/watch?v=yfV-UsXPESM">사쿠란보 가사 영상</a> · 구간 시간 측정</li><li><a href="https://remywiki.com/Sakuranbo">원곡 さくらんぼ · RemyWiki</a> · 원곡 템포</li></ul>',
   autoSpans:null,
+  lyrTimes:[0.4,5.6,22.8,29.8,35.3,38.8,42.2,47.5,51.2,55.0,59.8,64.5,70.1,89.5,93.0,96.5,104.5,111.0,116.5,125.5,128.3,131.8,137.3,151.2,156.0,161.6,167.2,175.5,180.8,185.5,191.1,199.8,210.0,215.6],songEnd:222,srtName:'사쿠란보_자막',
   amap:()=>[[SE('gdp'),SE('ttl'),116*SKB],[SE('op'),SE('stop'),0],[SE('fin'),1e9,185.5]],
   totalFn:()=>SECS.find(x=>x.id==='fin').st+(233.06-185.5),
   acts:()=>[[SE('op')+0.5,SE('stop')],[SE('fin'),total-12]]}
@@ -1831,14 +1834,22 @@ function render(force){
 let CUES=[],LYR=[],LYRMAN=false,tapIdx=-1,lastCue=-2;
 function saveLyr(){try{localStorage.setItem(PJ.keys.lyr,JSON.stringify({cues:LYR,man:LYRMAN,text:$('lyrIn').value}))}catch(e){}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function parseLyr(txt){const raw=txt.split(/\r?\n/).map(x=>x.trim());const out=[];let blk=0,act=0,open=false;
+function parseLyr(txt){const raw=txt.split(/\r?\n/).map(x=>x.replace(/\*/g,'').trim());const out=[];let blk=0,act=0,open=false;
   for(let i=0;i<raw.length;i++){const l=raw[i];if(!l){if(open){blk++;open=false}continue}
     if(/^[●•·.\s]+$/.test(l)){if(open){blk++;open=false}act++;continue}
     const k=/[가-힣]/.test(l),nx=raw[i+1];if(!k&&nx&&/[가-힣]/.test(nx)){out.push({t:l+'\n'+nx,blk,act});i++}else out.push({t:l,blk,act});open=true}
   return out}
 function SE(id){return SECS.find(x=>x.id===id).est}
+function songToTL(x){const sg=segs();let best=null;for(const g of sg){const a0=g[2],a1=g[2]+(g[1]-g[0]);if(x>=a0-0.05&&x<a1-1){best=g}}if(!best){for(const g of sg){const a0=g[2],a1=g[2]+(g[1]-g[0]);if(x>=a0-0.05&&x<=a1)best=g}}return best?best[0]+(x-best[2]):null}
 function autoTime(){
   if(!LYR.length)return;
+  if(PJ.lyrTimes){const T=PJ.lyrTimes,isP=c=>/^\(.*\)$/.test(c.t),sung=LYR.filter(c=>!isP(c));
+    if(sung.length===T.length){sung.forEach((c,i)=>{c.s=T[i]});
+      LYR.forEach((c,i)=>{if(isP(c)){const nx=LYR.slice(i+1).find(x=>!isP(x));c.s=nx?nx.s-2.2:(PJ.songEnd||0)-3;c.se=c.s+1.8}});
+      sung.forEach((c,i)=>{const nx=i<sung.length-1?sung[i+1].s:(PJ.songEnd||c.s+6);c.se=Math.min(nx-0.1,c.s+6)});
+      LYR.forEach(c=>{c.se=Math.min(c.se,LYR.filter(x=>x.s>c.s+0.01).reduce((m,x)=>Math.min(m,x.s-0.1),c.se));const a=songToTL(c.s);c.a=a==null?null:a;c.b=a==null?null:a+(c.se-c.s);});
+      return 'tmpl'}}
+  LYR.forEach(c=>{delete c.s;delete c.se});
   const groups=[];LYR.forEach(c=>{(groups[c.blk]=groups[c.blk]||[]).push(c)});const bl=groups.filter(Boolean);
   const place=(cues,a,b)=>{const n=cues.length,d=(b-a)/n;cues.forEach((c,i)=>{let t=a+i*d;if($('chkTapSnap').checked)t=Math.max(0,snapT(t,beatLen()));c.a=t});cues.forEach((c,i)=>{c.b=i<n-1?cues[i+1].a-0.05:b-0.1})};
   const sp=PJ.autoSpans?PJ.autoSpans(bl):null;
@@ -1850,14 +1861,17 @@ function autoTime(){
   LYR.forEach((c,i)=>{const nx=i<n-1?LYR[i+1].a:acts[acts.length-1][1];c.b=Math.min(nx-0.05,c.a+7)});return 'even';
 }
 function secAt(t){let n=SECS[0].name;SECS.forEach(x=>{if(x.est<=t+1e-6)n=x.name});return n}
-function lyrCues(){return LYR.filter(c=>c.a!=null).map(c=>({a:c.a,b:c.b,t:c.t}))}
+function lyrCues(){return LYR.filter(c=>c.a!=null).map(c=>({a:c.a,b:c.b,t:c.t,s:LYRMAN?undefined:c.s,se:LYRMAN?undefined:c.se}))}
 function showTap(){const el=$('tapNow');if(!LYR.length){el.textContent='아직 자막 줄이 없어요. 왼쪽에 가사를 붙여 넣어 주세요.';return}
   const done=LYR.filter(c=>c.a!=null).length;const nx=tapIdx>=0&&tapIdx<LYR.length?LYR[tapIdx].t.replace(/\n/,' / '):(tapIdx>=LYR.length?'마지막 줄까지 맞췄어요.':'‘처음부터 싱크 시작’을 눌러 주세요.');
   el.textContent=`${done}/${LYR.length}줄 완료 · 다음: ${nx}`}
 function srtTime(x){x=Math.max(0,x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=Math.floor(x%60),ms=Math.round((x-Math.floor(x))*1000);const p=(n,l=2)=>String(n).padStart(l,'0');return `${p(h)}:${p(m)}:${p(s2)},${p(ms===1000?999:ms,3)}`}
 function buildSubs(){if(!LYRMAN&&LYR.length)autoTime();CUES=lyrCues();lastCue=-2;showTap();
   $('subTable').querySelector('tbody').innerHTML=CUES.map(c=>`<tr><td>${esc(c.sec?secName(c.sec):secAt(c.a))}</td><td class="st">${fmt(c.a)}∼${fmt(c.b)}</td><td style="white-space:pre-line">${esc(c.t)}</td></tr>`).join('');
-  $('srtBox').value=CUES.slice().sort((x,y)=>x.a-y.a).map((c,i)=>`${i+1}\n${srtTime(c.a)} --> ${srtTime(c.b)}\n${c.t}\n`).join('\n');}
+  $('srtBox').value=srtText();}
+function srtText(){const song=PJ.lyrTimes&&$('selSrtMode').value==='song';
+  const L=CUES.map(c=>{if(!song)return {a:c.a,b:c.b,t:c.t};const a=c.s!=null?c.s:audAt(c.a);if(a==null)return null;return {a,b:c.se!=null?c.se:a+(c.b-c.a),t:c.t}}).filter(Boolean).sort((x,y)=>x.a-y.a);
+  return L.map((c,i)=>`${i+1}\n${srtTime(c.a)} --> ${srtTime(c.b)}\n${c.t}\n`).join('\n')}
 function barsOf(s){return Math.round((s.en-s.st)/barLen()*10)/10}
 function chipMist(m){if(m==='none')return '';return m==='white'?'<span class="chip past"><span class="dot" style="background:var(--past)"></span>화이트 미스트 · 회상</span>':'<span class="chip now"><span class="dot" style="background:var(--now)"></span>블랙 미스트 · 현재</span>'}
 function mistChips(s){if(typeof s.mist==='function'){return chipMist(s.mist(0))+chipMist(s.mist(1))}return chipMist(s.mist)}
@@ -1923,7 +1937,7 @@ document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLower
 $('selFilter').addEventListener('change',e=>{filterMode=e.target.value;aKey='';render(true)});
 $('chkCap').addEventListener('change',e=>$('stage').classList.toggle('nocap',!e.target.checked));
 $('chkSub').addEventListener('change',e=>$('stage').classList.toggle('nosub',!e.target.checked));
-$('btnLyrParse').addEventListener('click',()=>{LYR=parseLyr($('lyrIn').value);tapIdx=-1;LYRMAN=false;let how='';if(LYR.length)how=autoTime();saveLyr();buildSubs();render(true);$('lyrInfo').textContent=!LYR.length?'자막으로 만들 줄을 찾지 못했어요.':how==='match'?`자막 ${LYR.length}개를 노래 구성(1절·코러스·브리지…)에 맞춰 배치했어요.`:`자막 ${LYR.length}개를 간주(● ● ●) 기준으로 나눠 고르게 배치했어요. 탭 싱크로 다듬어 주세요.`});
+$('btnLyrParse').addEventListener('click',()=>{LYR=parseLyr($('lyrIn').value);tapIdx=-1;LYRMAN=false;let how='';if(LYR.length)how=autoTime();saveLyr();buildSubs();render(true);$('lyrInfo').textContent=!LYR.length?'자막으로 만들 줄을 찾지 못했어요.':how==='tmpl'?`자막 ${LYR.length}개를 노래 속 위치(가사 영상 기준 추정)에 배치했어요. 음원을 듣고 틀린 줄은 탭 싱크나 편집 프로그램에서 조금씩 옮겨 주세요.`:how==='match'?`자막 ${LYR.length}개를 노래 구성(1절·코러스·브리지…)에 맞춰 배치했어요.`:`자막 ${LYR.length}개를 간주(● ● ●) 기준으로 나눠 고르게 배치했어요. 탭 싱크로 다듬어 주세요.`});
 $('btnAuto').addEventListener('click',()=>{if(!LYR.length){$('lyrInfo').textContent='먼저 가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 눌러 주세요.';return}LYRMAN=false;tapIdx=-1;saveLyr();buildSubs();render(true);$('srtMsg').textContent='구간 시간 기준으로 다시 배치했어요.'});
 $('btnTapStart').addEventListener('click',()=>{if(!LYR.length){$('lyrInfo').textContent='먼저 가사를 붙여 넣고 ‘자막 줄 만들기’를 눌러 주세요.';return}
   if(!hasAudio){$('tapNow').textContent='음원을 먼저 불러와 주세요. 노래를 들으며 눌러야 해서 음원이 필요해요.';return}
@@ -1934,6 +1948,9 @@ function tapNext(){if(tapIdx<0||tapIdx>=LYR.length)return;let t=cur;if($('chkTap
 $('btnTapNext').addEventListener('click',tapNext);
 $('btnTapUndo').addEventListener('click',()=>{if(tapIdx<=0)return;tapIdx--;delete LYR[tapIdx].a;delete LYR[tapIdx].b;const prev=LYR[tapIdx-1];if(prev&&prev.a!=null)prev.b=Math.min(total,prev.a+4);saveLyr();buildSubs();render(true)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||tapIdx<0||tapIdx>=LYR.length)return;const tg=(e.target.tagName||'').toLowerCase();if(tg==='textarea'||tg==='input'||tg==='select'||tg==='button')return;e.preventDefault();tapNext()});
+$('selSrtMode').addEventListener('change',()=>{$('srtBox').value=srtText()});
+$('btnSrtDl').addEventListener('click',()=>{const txt=srtText();if(!txt){$('srtMsg').textContent='먼저 가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 눌러 주세요.';return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/x-subrip;charset=utf-8'}));a.download=(PJ.srtName||'subtitles')+($('selSrtMode').value==='song'?'_노래기준':'_콘티기준')+'.srt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('srtMsg').textContent='저장했어요. 프리미어에서 파일 > 가져오기로 이 .srt를 불러와 타임라인에 올리면 돼요.'}catch(e){$('srtMsg').textContent='이 화면에서는 파일 저장이 막혀 있어요. ‘SRT 자막 복사’를 눌러 메모장에 붙여 넣고 .srt로 저장해 주세요.'}});
 $('btnSrt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('srtBox').value);$('srtMsg').textContent='복사했어요. 메모장에 붙여 넣고 .srt로 저장하면 편집 프로그램에서 자막으로 불러올 수 있어요.'}catch(e){$('srtBox').select();$('srtMsg').textContent='자동 복사가 막혀 있어요. 아래 칸이 선택됐으니 Ctrl+C로 복사해 주세요.'}});
 $('chkLb').addEventListener('change',e=>$('stage').classList.toggle('letterbox',e.target.checked));
 $('audioIn').addEventListener('change',e=>{
@@ -2031,6 +2048,7 @@ async function detectBeat(){
   }catch(err){msg.textContent='이 파일에서는 박자를 찾지 못했어요. ‘박자 소리’를 켜고 ‘지금이 마디 첫 박’으로 직접 맞춰 주세요.'}
 }
 function buildSched(){
+  $('srtModeWrap').hidden=!PJ.lyrTimes;
   const sec=$('shoot');if(!PJ.SCHED){sec.hidden=true;$('shootList').innerHTML='';return}
   sec.hidden=false;let saved={};try{saved=JSON.parse(localStorage.getItem(PJ.keys.checks)||'{}')||{}}catch(e){}
   $('shootList').innerHTML=PJ.SCHED.map(d=>{const done=d.items.filter(id=>saved['sh_'+id]).length;
