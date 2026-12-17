@@ -1949,8 +1949,14 @@ $('btnTapNext').addEventListener('click',tapNext);
 $('btnTapUndo').addEventListener('click',()=>{if(tapIdx<=0)return;tapIdx--;delete LYR[tapIdx].a;delete LYR[tapIdx].b;const prev=LYR[tapIdx-1];if(prev&&prev.a!=null)prev.b=Math.min(total,prev.a+4);saveLyr();buildSubs();render(true)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||tapIdx<0||tapIdx>=LYR.length)return;const tg=(e.target.tagName||'').toLowerCase();if(tg==='textarea'||tg==='input'||tg==='select'||tg==='button')return;e.preventDefault();tapNext()});
 $('selSrtMode').addEventListener('change',()=>{$('srtBox').value=srtText()});
-$('btnSrtDl').addEventListener('click',()=>{const txt=srtText();if(!txt){$('srtMsg').textContent='먼저 가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 눌러 주세요.';return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/x-subrip;charset=utf-8'}));a.download=(PJ.srtName||'subtitles')+($('selSrtMode').value==='song'?'_노래기준':'_콘티기준')+'.srt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('srtMsg').textContent='저장했어요. 프리미어에서 파일 > 가져오기로 이 .srt를 불러와 타임라인에 올리면 돼요.'}catch(e){$('srtMsg').textContent='이 화면에서는 파일 저장이 막혀 있어요. ‘SRT 자막 복사’를 눌러 메모장에 붙여 넣고 .srt로 저장해 주세요.'}});
+$('btnSrtDl').addEventListener('click',async()=>{const txt=srtText();if(!txt){$('srtMsg').textContent='먼저 가사를 붙여 넣고 ‘자막 만들고 자동 배치’를 눌러 주세요.';return}
+  const base=(PJ.srtName||'subtitles')+($('selSrtMode').value==='song'?'_노래기준':'_콘티기준');
+  if(window.claude&&typeof window.claude.use==='function'){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+    if(dl){try{await dl.save({filename:base+'.srt',data:txt});$('srtMsg').textContent='저장했어요. 프리미어에서 파일 > 가져오기로 이 .srt를 불러오면 돼요.';return}catch(e){
+      if(e&&e.code==='rejected_extension'){try{await dl.save({filename:base+'_srt.txt',data:txt});$('srtMsg').textContent='이 화면에서는 .srt로 바로 저장할 수 없어서 .txt로 저장했어요. 파일 이름 끝을 .srt로 바꾸면 프리미어에서 불러올 수 있어요. GitHub 페이지에서는 .srt로 바로 저장돼요.';return}catch(e2){}}
+      if(e&&e.code==='declined'){$('srtMsg').textContent='저장을 취소했어요.';return}}}
+    $('srtMsg').textContent='이 화면에서는 파일 저장이 막혀 있어요. ‘SRT 자막 복사’를 눌러 메모장에 붙여 넣고 .srt로 저장해 주세요.';return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/x-subrip;charset=utf-8'}));a.download=base+'.srt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('srtMsg').textContent='저장했어요. 프리미어에서 파일 > 가져오기로 이 .srt를 불러와 타임라인에 올리면 돼요.'}catch(e){$('srtMsg').textContent='파일 저장이 막혀 있어요. ‘SRT 자막 복사’를 눌러 메모장에 붙여 넣고 .srt로 저장해 주세요.'}});
 $('btnSrt').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('srtBox').value);$('srtMsg').textContent='복사했어요. 메모장에 붙여 넣고 .srt로 저장하면 편집 프로그램에서 자막으로 불러올 수 있어요.'}catch(e){$('srtBox').select();$('srtMsg').textContent='자동 복사가 막혀 있어요. 아래 칸이 선택됐으니 Ctrl+C로 복사해 주세요.'}});
 $('chkLb').addEventListener('change',e=>$('stage').classList.toggle('letterbox',e.target.checked));
 $('audioIn').addEventListener('change',e=>{
